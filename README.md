@@ -2,6 +2,7 @@
 
 ![MyUang Logo](assets/logo.png)
 
+oww
 > Kelola keuangan pribadi dengan mudah, aman, dan 100% offline!
 
 [![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](https://github.com/[username]/myuang/releases)
