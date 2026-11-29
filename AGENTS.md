@@ -132,6 +132,28 @@ git tag v<versi> && git push origin v<versi>
 gh release create v<versi> MyUang-<versi>.apk -t "<versi>"
 ```
 
+### ⚠️ Upload aset 60 MB gagal lewat `gh release create`
+
+Di jaringan mesin ini `gh release create/upload` **selalu gagal** untuk APK
+~60 MB: `HTTP 408: Upload body timed out due to inactivity`. `gh` memakai
+chunked transfer dengan jeda, dan GitHub membunuh koneksi kalau tidak ada
+data masuk. Aset yang terlanjur setengah jalan tertinggal di state `starter`
+dan `/releases/download/...` jadi **404**.
+
+Yang berhasil — curl HTTP/1.1 dengan `Expect:` dimatikan:
+
+```bash
+TOKEN=$(gh auth token)
+REL=$(gh api repos/fiqihbadrian/MyDuit/releases --jq '.[]|select(.tag_name=="v<versi>")|.id')
+curl -s --http1.1 -H "Expect:"   -X POST -H "Authorization: token $TOKEN"   -H "Content-Type: application/octet-stream"   --data-binary @MyUang-<versi>.apk   "https://uploads.github.com/repos/fiqihbadrian/MyDuit/releases/$REL/assets?name=MyUang-<versi>.apk"
+# -> ~740 KB/s, 62 MB ≈ 83 detik, HTTP 201
+```
+
+Selesai upload, **verifikasi** `size` + `digest` cocok lalu `curl -sL` URL
+`/releases/download/...` dan bandingkan `sha256sum`. Aset dengan state
+`starter` = rusak, hapus lewat
+`DELETE /repos/.../releases/assets/<id>` (bukan `/releases/<id>/assets/<id>`).
+
 Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`.
 
 > **PENTING — keystore release hilang.** `android/key.properties` + file `.jks`
