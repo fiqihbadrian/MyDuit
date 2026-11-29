@@ -1,0 +1,626 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'wallet_page.dart';
+import 'analytics_page.dart';
+import 'more_page.dart';
+import 'goals_page.dart';
+import 'add_transaction_page.dart';
+import 'services/database_service.dart';
+import 'services/language_service.dart';
+import 'services/app_strings.dart';
+import 'widgets/custom_bottom_navbar.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DatabaseService.init();
+  await LanguageService.init();
+  runApp(const MyUangApp());
+}
+
+class MyUangApp extends StatelessWidget {
+  const MyUangApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'MyUang',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF000000), // Pure black
+        primaryColor: const Color(0xFFA5BFFF), // Soft blue
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFFA5BFFF),
+          secondary: Color(0xFFA5BFFF),
+          surface: Color(0xFF161616),
+          background: Color(0xFF000000),
+          error: Color(0xFFFF5252),
+        ),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF161616),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(20)),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF000000),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+      ),
+      home: const MainScreen(),
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget currentPage;
+    switch (_currentIndex) {
+      case 0:
+        currentPage = const HomePage();
+        break;
+      case 1:
+        currentPage = const AnalyticsPage();
+        break;
+      case 2:
+        currentPage = const WalletPage();
+        break;
+      case 3:
+        currentPage = const GoalsPage();
+        break;
+      case 4:
+        currentPage = const MorePage();
+        break;
+      default:
+        currentPage = const Center(child: Text('Coming Soon'));
+    }
+    
+    return Scaffold(
+      body: currentPage,
+      extendBody: true,
+      bottomNavigationBar: CustomBottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+      ),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  double totalBalance = 0;
+  double income = 0;
+  double expense = 0;
+  String selectedFilter = 'all'; // Use lowercase keys: 'all', 'income', 'expense'
+  List<Map<String, dynamic>> transactions = [];
+  bool isSearching = false;
+  final TextEditingController searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _loadData() {
+    setState(() {
+      totalBalance = DatabaseService.getTotalBalance();
+      income = DatabaseService.getTotalIncome();
+      expense = DatabaseService.getTotalExpense();
+      transactions = DatabaseService.getTransactions();
+    });
+  }
+
+  List<Map<String, dynamic>> get filteredTransactions {
+    var filtered = transactions;
+    
+    // Filter by type
+    if (selectedFilter == 'income') {
+      filtered = filtered.where((tx) => tx['type'] == 'income').toList();
+    } else if (selectedFilter == 'expense') {
+      filtered = filtered.where((tx) => tx['type'] == 'expense').toList();
+    }
+    
+    // Filter by search query
+    if (searchController.text.isNotEmpty) {
+      final query = searchController.text.toLowerCase();
+      filtered = filtered.where((tx) {
+        final description = (tx['description'] ?? '').toLowerCase();
+        final category = DatabaseService.getCategories()
+            .firstWhere((cat) => cat['id'] == tx['categoryId'], 
+                orElse: () => {'name': ''})['name']
+            .toLowerCase();
+        return description.contains(query) || category.contains(query);
+      }).toList();
+    }
+    
+    return filtered;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final netIncome = income - expense;
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: isSearching
+            ? TextField(
+                controller: searchController,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: AppStrings.searchTransactions,
+                  hintStyle: TextStyle(color: Colors.grey[600]),
+                  border: InputBorder.none,
+                ),
+                onChanged: (value) => setState(() {}),
+              )
+            : const Text('MyUang', style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          IconButton(
+            icon: Icon(isSearching ? Icons.close : Icons.search),
+            onPressed: () {
+              setState(() {
+                isSearching = !isSearching;
+                if (!isSearching) {
+                  searchController.clear();
+                }
+              });
+            },
+          ),
+          IconButton(icon: const Icon(Icons.notifications_outlined), onPressed: () {}),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Balance Card
+          Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: const Color(0xFF161616),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.totalBalance,
+                  style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Rp ${_formatNumber(totalBalance)}',
+                  style: const TextStyle(
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(child: _buildSummaryItem(AppStrings.income, income, const Color(0xFF4CAF50))),
+                    Expanded(child: _buildSummaryItem(AppStrings.expense, expense, const Color(0xFFFF5252))),
+                    Expanded(child: _buildSummaryItem(AppStrings.net, netIncome, const Color(0xFFA5BFFF))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          // Filters
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildFilterChip('all', AppStrings.all),
+                        const SizedBox(width: 8),
+                        _buildFilterChip('income', AppStrings.income),
+                        const SizedBox(width: 8),
+                        _buildFilterChip('expense', AppStrings.expense),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const AddTransactionPage()),
+                    );
+                    if (result == true) {
+                      _loadData();
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFA5BFFF),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.add, color: Colors.black, size: 18),
+                        SizedBox(width: 4),
+                        Text(
+                          'Tambah',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Transaction List
+          Expanded(
+            child: filteredTransactions.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.receipt_long_outlined, size: 64, color: Colors.grey[700]),
+                        const SizedBox(height: 16),
+                        Text(AppStrings.noTransactions, style: TextStyle(color: Colors.grey[600], fontSize: 16)),
+                        const SizedBox(height: 8),
+                        Text(AppStrings.tapPlusToAdd, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 100),
+                    itemCount: _getGroupedTransactions().length,
+                    itemBuilder: (context, index) {
+                      final group = _getGroupedTransactions()[index];
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildDateHeader(group['date']),
+                          ...group['transactions'].map((t) => _buildTransactionItemFromDb(t)).toList(),
+                          const SizedBox(height: 16),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem(String label, double amount, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+        const SizedBox(height: 4),
+        Text(
+          'Rp ${_formatNumber(amount)}',
+          style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
+  String _formatNumber(double number) {
+    return number.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+  }
+
+  List<Map<String, dynamic>> _getGroupedTransactions() {
+    Map<String, List<Map<String, dynamic>>> grouped = {};
+    for (var t in filteredTransactions) {
+      final dateKey = _formatDate(DateTime.parse(t['dateTime']));
+      grouped[dateKey] = grouped[dateKey] ?? [];
+      grouped[dateKey]!.add(t);
+    }
+
+    return grouped.entries.map((e) {
+      return {'date': e.key, 'transactions': e.value};
+    }).toList();
+  }
+
+  Widget _buildDateHeader(String date) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Text(
+        date,
+        style: TextStyle(
+          color: Colors.grey[600],
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${AppStrings.getDayName(date.weekday)}, ${date.day} ${AppStrings.getMonthName(date.month)} ${date.year}';
+  }
+  
+  Widget _buildTransactionItemFromDb(Map<String, dynamic> tx) {
+    final isIncome = tx['type'] == 'income';
+    final category = DatabaseService.getCategories().firstWhere(
+      (cat) => cat['id'] == tx['categoryId'],
+      orElse: () => {'name': 'Unknown', 'icon': Icons.help.codePoint, 'color': 0xFFFFFFFF},
+    );
+    
+    return GestureDetector(
+      onTap: () => _showTransactionDetailDialog(tx),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161616),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Color(category['color']).withOpacity(0.2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                IconData(category['icon'], fontFamily: 'MaterialIcons'),
+                color: Color(category['color']),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tx['description'].isEmpty ? category['name'] : tx['description'],
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    category['name'],
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${isIncome ? '+' : '-'} Rp ${_formatNumber(tx['amount'])}',
+              style: TextStyle(
+                color: isIncome ? const Color(0xFF4CAF50) : const Color(0xFFFF5252),
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildFilterChip(String key, String label) {
+    final isSelected = selectedFilter == key;
+    return GestureDetector(
+      onTap: () => setState(() => selectedFilter = key),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFA5BFFF) : const Color(0xFF161616),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.black : Colors.grey[400],
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showTransactionDetailDialog(Map<String, dynamic> transaction) {
+    final category = DatabaseService.getCategories().firstWhere(
+      (cat) => cat['id'] == transaction['categoryId'],
+      orElse: () => {'name': 'Unknown', 'icon': Icons.help.codePoint, 'color': 0xFFFFFFFF},
+    );
+    final wallet = DatabaseService.getWallets().firstWhere(
+      (w) => w['id'] == transaction['walletId'],
+      orElse: () => {'name': 'Unknown'},
+    );
+    final txDate = DateTime.parse(transaction['dateTime']);
+    final typeLabel = transaction['type'] == 'income' ? AppStrings.incomeLabel : transaction['type'] == 'expense' ? AppStrings.expenseLabel : AppStrings.transfer;
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: const Color(0xFF161616),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Color(category['color']).withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      IconData(category['icon'], fontFamily: 'MaterialIcons'),
+                      color: Color(category['color']),
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          transaction['description'].isEmpty ? category['name'] : transaction['description'],
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          typeLabel,
+                          style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _buildDetailRow(AppStrings.amount, 'Rp ${_formatNumber(transaction['amount'])}'),
+              _buildDetailRow(AppStrings.category, category['name']),
+              _buildDetailRow('Wallet', wallet['name']),
+              _buildDetailRow(AppStrings.date, DateFormat('dd MMM yyyy').format(txDate)),
+              _buildDetailRow(AppStrings.time, DateFormat('HH:mm').format(txDate)),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: Colors.grey[600]!),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(AppStrings.close, style: TextStyle(color: Colors.grey[400])),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _editTransaction(transaction);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFA5BFFF),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(AppStrings.edit, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  void _editTransaction(Map<String, dynamic> transaction) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddTransactionPage(initialTransaction: transaction),
+      ),
+    );
+    if (result == true) {
+      _loadData();
+    }
+  }
+
+  void _deleteTransaction(Map<String, dynamic> transaction) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF161616),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Hapus Transaksi?'),
+        content: const Text('Transaksi yang dihapus tidak dapat dikembalikan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('Batal', style: TextStyle(color: Colors.grey[400])),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus', style: TextStyle(color: Color(0xFFFF5252))),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      DatabaseService.deleteTransaction(transaction['id']);
+      _loadData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Transaksi berhasil dihapus'),
+            backgroundColor: Color(0xFF4CAF50),
+          ),
+        );
+      }
+    }
+  }
+  
+}
+

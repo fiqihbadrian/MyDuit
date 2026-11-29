@@ -1,0 +1,502 @@
+import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'services/database_service.dart';
+import 'package:intl/intl.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:html' as html show Blob, Url, AnchorElement if (dart.library.io) '';
+
+// Conditional import for web
+import 'dart:html' as html if (dart.library.io) 'dart:io';
+
+class AnalyticsPage extends StatefulWidget {
+  const AnalyticsPage({super.key});
+
+  @override
+  State<AnalyticsPage> createState() => _AnalyticsPageState();
+}
+
+class _AnalyticsPageState extends State<AnalyticsPage> {
+  int selectedMonth = DateTime.now().month;
+  int selectedYear = DateTime.now().year;
+  String selectedType = 'Pengeluaran'; // Default show expense
+  
+  double income = 0;
+  double expense = 0;
+  List<CategoryData> categories = [];
+
+  String get selectedPeriod {
+    final months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    return '${months[selectedMonth - 1]} $selectedYear';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  void _loadData() {
+    setState(() {
+      // Filter transactions by selected month and year
+      final allTransactions = DatabaseService.getTransactions();
+      final monthFilteredTransactions = allTransactions.where((tx) {
+        final txDate = DateTime.parse(tx['dateTime']);
+        return txDate.month == selectedMonth && txDate.year == selectedYear;
+      }).toList();
+      
+      // Calculate income and expense for selected month
+      income = monthFilteredTransactions
+          .where((tx) => tx['type'] == 'income')
+          .fold(0.0, (sum, tx) => sum + tx['amount']);
+      
+      expense = monthFilteredTransactions
+          .where((tx) => tx['type'] == 'expense')
+          .fold(0.0, (sum, tx) => sum + tx['amount']);
+      
+      // Filter transactions based on selectedType
+      List<Map<String, dynamic>> filteredTransactions;
+      
+      if (selectedType == 'Pendapatan') {
+        filteredTransactions = monthFilteredTransactions.where((tx) => tx['type'] == 'income').toList();
+      } else if (selectedType == 'Pengeluaran') {
+        filteredTransactions = monthFilteredTransactions.where((tx) => tx['type'] == 'expense').toList();
+      } else {
+        // Bersih - show both income and expense
+        filteredTransactions = monthFilteredTransactions;
+      }
+      
+      // Group by category
+      Map<String, double> categoryTotals = {};
+      Map<String, int> categoryColors = {};
+      
+      for (var tx in filteredTransactions) {
+        final categoryId = tx['categoryId'];
+        final amount = tx['amount'];
+        
+        final category = DatabaseService.getCategories()
+            .firstWhere((cat) => cat['id'] == categoryId, orElse: () => {});
+        
+        if (category.isNotEmpty) {
+          final catName = category['name'];
+          categoryTotals[catName] = (categoryTotals[catName] ?? 0) + amount;
+          categoryColors[catName] = category['color'];
+        }
+      }
+      
+      // Convert to CategoryData list
+      categories = categoryTotals.entries.map((e) {
+        return CategoryData(
+          e.key,
+          e.value,
+          Color(categoryColors[e.key] ?? 0xFFFFFFFF),
+        );
+      }).toList();
+      
+      // Sort by amount descending
+      categories.sort((a, b) => b.amount.compareTo(a.amount));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final netBalance = income - expense;
+    final total = categories.fold(0.0, (sum, cat) => sum + cat.amount);
+    
+    return Scaffold(
+      backgroundColor: const Color(0xFF000000),
+      appBar: AppBar(
+        title: const Text('Analytics', style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          _buildActionButton(Icons.calendar_today, 'Period'),
+          const SizedBox(width: 8),
+          _buildActionButton(Icons.file_download, 'Export'),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+            
+            // Period Navigation Card
+            _buildPeriodCard(),
+            
+            const SizedBox(height: 16),
+            
+            // Financial Summary
+            _buildFinancialSummary(income, expense, netBalance),
+            
+            const SizedBox(height: 24),
+            
+            // Expense Analytics Card
+            _buildExpenseAnalytics(total),
+            
+            const SizedBox(height: 24),
+            
+            // Top Spending Categories
+            _buildTopCategories(total),
+            
+            const SizedBox(height: 100),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(IconData icon, String label) {
+    return GestureDetector(
+      onTap: () {
+        if (label == 'Export') {
+          _exportToExcel();
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161616),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 16),
+            const SizedBox(width: 4),
+            Text(label, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPeriodCard() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () => _showMonthPicker(false),
+          ),
+          GestureDetector(
+            onTap: () => _showMonthPicker(false),
+            child: Text(
+              selectedPeriod,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            onPressed: () => _showMonthPicker(true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFinancialSummary(double income, double expense, double net) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _buildSummaryItem('Pendapatan', income, const Color(0xFF4CAF50), Icons.arrow_downward, false)),
+          Container(width: 1, height: 40, color: Colors.grey[800]),
+          Expanded(child: _buildSummaryItem('Pengeluaran', expense, const Color(0xFFFF8A80), Icons.arrow_upward, true)),
+          Container(width: 1, height: 40, color: Colors.grey[800]),
+          Expanded(child: _buildSummaryItem('Bersih', net, const Color(0xFF4CAF50), Icons.account_balance_wallet, false)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryItem(String label, double amount, Color color, IconData icon, bool isActive) {
+    final isSelected = selectedType == label;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedType = label;
+          _loadData(); // Reload data for selected type
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withOpacity(0.15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? color.withOpacity(0.5) : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 4),
+            Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+            const SizedBox(height: 4),
+            Text(
+              _formatNumber(amount),
+              style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpenseAnalytics(double total) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Pengeluaran per Kategori',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 200,
+            child: CustomPaint(
+              painter: DonutChartPainter(categories, total),
+              child: Container(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopCategories(double total) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Kategori Pengeluaran Teratas',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+          ...categories.map((cat) => _buildCategoryItem(cat, total)).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryItem(CategoryData cat, double total) {
+    final percentage = ((cat.amount / total) * 100).toInt();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF000000),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 40,
+            decoration: BoxDecoration(
+              color: cat.color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(cat.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                const SizedBox(height: 4),
+                Text(
+                  'Rp ${_formatNumber(cat.amount)}',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '$percentage%',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.chevron_right, size: 20),
+        ],
+      ),
+    );
+  }
+
+  void _showMonthPicker(bool next) {
+    if (next) {
+      setState(() {
+        if (selectedMonth == 12) {
+          selectedMonth = 1;
+          selectedYear++;
+        } else {
+          selectedMonth++;
+        }
+        _loadData();
+      });
+    } else {
+      setState(() {
+        if (selectedMonth == 1) {
+          selectedMonth = 12;
+          selectedYear--;
+        } else {
+          selectedMonth--;
+        }
+        _loadData();
+      });
+    }
+  }
+
+  void _exportToExcel() async {
+    var excel = Excel.createExcel();
+    Sheet sheetObject = excel['Transaksi'];
+    
+    sheetObject.cell(CellIndex.indexByString('A1')).value = TextCellValue('Tanggal');
+    sheetObject.cell(CellIndex.indexByString('B1')).value = TextCellValue('Jenis');
+    sheetObject.cell(CellIndex.indexByString('C1')).value = TextCellValue('Kategori');
+    sheetObject.cell(CellIndex.indexByString('D1')).value = TextCellValue('Deskripsi');
+    sheetObject.cell(CellIndex.indexByString('E1')).value = TextCellValue('Wallet');
+    sheetObject.cell(CellIndex.indexByString('F1')).value = TextCellValue('Jumlah');
+    
+    final allTransactions = DatabaseService.getTransactions();
+    final monthTransactions = allTransactions.where((tx) {
+      final txDate = DateTime.parse(tx['dateTime']);
+      return txDate.month == selectedMonth && txDate.year == selectedYear;
+    }).toList();
+    
+    monthTransactions.sort((a, b) => DateTime.parse(b['dateTime']).compareTo(DateTime.parse(a['dateTime'])));
+    
+    int row = 2;
+    for (var tx in monthTransactions) {
+      final txDate = DateTime.parse(tx['dateTime']);
+      final category = DatabaseService.getCategories().firstWhere((cat) => cat['id'] == tx['categoryId'], orElse: () => {'name': 'Unknown'});
+      final wallet = DatabaseService.getWallets().firstWhere((w) => w['id'] == tx['walletId'], orElse: () => {'name': 'Unknown'});
+      
+      final typeLabel = tx['type'] == 'income' ? 'Pemasukan' : tx['type'] == 'expense' ? 'Pengeluaran' : 'Transfer';
+      
+      sheetObject.cell(CellIndex.indexByString('A$row')).value = TextCellValue(DateFormat('dd/MM/yyyy HH:mm').format(txDate));
+      sheetObject.cell(CellIndex.indexByString('B$row')).value = TextCellValue(typeLabel);
+      sheetObject.cell(CellIndex.indexByString('C$row')).value = TextCellValue(category['name']);
+      sheetObject.cell(CellIndex.indexByString('D$row')).value = TextCellValue(tx['description'] ?? '');
+      sheetObject.cell(CellIndex.indexByString('E$row')).value = TextCellValue(wallet['name']);
+      sheetObject.cell(CellIndex.indexByString('F$row')).value = DoubleCellValue(tx['amount'].toDouble());
+      
+      row++;
+    }
+    
+    row++;
+    sheetObject.cell(CellIndex.indexByString('E$row')).value = TextCellValue('Total Pemasukan:');
+    sheetObject.cell(CellIndex.indexByString('F$row')).value = DoubleCellValue(income);
+    row++;
+    sheetObject.cell(CellIndex.indexByString('E$row')).value = TextCellValue('Total Pengeluaran:');
+    sheetObject.cell(CellIndex.indexByString('F$row')).value = DoubleCellValue(expense);
+    row++;
+    sheetObject.cell(CellIndex.indexByString('E$row')).value = TextCellValue('Bersih:');
+    sheetObject.cell(CellIndex.indexByString('F$row')).value = DoubleCellValue(income - expense);
+    
+    var fileBytes = excel.save();
+    if (fileBytes != null) {
+      final blob = html.Blob([fileBytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', 'MyDuit_${selectedPeriod.replaceAll(' ', '_')}.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Data berhasil diekspor ke Excel'),
+            backgroundColor: Color(0xFF4CAF50),
+          ),
+        );
+      }
+    }
+  }
+
+  String _formatNumber(double number) {
+    if (number >= 1000000) {
+      return '${(number / 1000000).toStringAsFixed(1)}M';
+    } else if (number >= 1000) {
+      return '${(number / 1000).toStringAsFixed(0)}K';
+    }
+    return number.toStringAsFixed(0);
+  }
+}
+
+class CategoryData {
+  final String name;
+  final double amount;
+  final Color color;
+
+  CategoryData(this.name, this.amount, this.color);
+}
+
+class DonutChartPainter extends CustomPainter {
+  final List<CategoryData> categories;
+  final double total;
+
+  DonutChartPainter(this.categories, this.total);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2;
+    final innerRadius = radius * 0.6;
+
+    double startAngle = -math.pi / 2;
+
+    for (var category in categories) {
+      final sweepAngle = (category.amount / total) * 2 * math.pi;
+      
+      final paint = Paint()
+        ..color = category.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = radius - innerRadius;
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: (radius + innerRadius) / 2),
+        startAngle,
+        sweepAngle,
+        false,
+        paint,
+      );
+
+      startAngle += sweepAngle;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

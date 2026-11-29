@@ -1,0 +1,447 @@
+import 'package:flutter/material.dart';
+import 'services/app_strings.dart';
+import 'services/database_service.dart';
+import 'services/app_strings.dart';
+import 'widgets/icon_picker.dart';
+import 'services/app_strings.dart';
+import 'widgets/color_picker.dart';
+import 'services/app_strings.dart';
+
+class ManageCategoriesPage extends StatefulWidget {
+  const ManageCategoriesPage({super.key});
+
+  @override
+  State<ManageCategoriesPage> createState() => _ManageCategoriesPageState();
+}
+
+class _ManageCategoriesPageState extends State<ManageCategoriesPage> {
+  List<Map<String, dynamic>> categories = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+  }
+
+  void _loadCategories() {
+    setState(() {
+      categories = DatabaseService.getCategories();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF000000),
+      appBar: AppBar(
+        title: const Text(AppStrings.manageCategories, style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () => _showAddCategoryDialog(),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildSection('Pemasukan', categories.where((c) => c['type'] == 'income').toList()),
+          const SizedBox(height: 24),
+          _buildSection('Pengeluaran', categories.where((c) => c['type'] == 'expense').toList()),
+          const SizedBox(height: 24),
+          _buildSection('Transfer', categories.where((c) => c['type'] == 'transfer').toList()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSection(String title, List<Map<String, dynamic>> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: Colors.grey[400],
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...items.map((cat) => _buildCategoryItem(cat)).toList(),
+      ],
+    );
+  }
+
+  Widget _buildCategoryItem(Map<String, dynamic> category) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Color(category['color']).withOpacity(0.2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              IconData(category['icon'], fontFamily: 'MaterialIcons'),
+              color: Color(category['color']),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              category['name'],
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.edit, size: 20, color: Colors.grey[600]),
+            onPressed: () => _showEditCategoryDialog(category),
+          ),
+          IconButton(
+            icon: Icon(Icons.delete, size: 20, color: Colors.grey[600]),
+            onPressed: () => _showDeleteConfirmation(category),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAddCategoryDialog() {
+    final nameController = TextEditingController();
+    String selectedType = 'expense';
+    int selectedIcon = Icons.category.codePoint;
+    int selectedColor = 0xFFFF9800;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF161616),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text(AppStrings.addCategory),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    hintText: 'Nama kategori',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedType,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipe',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'income', child: Text('Pemasukan')),
+                    DropdownMenuItem(value: 'expense', child: Text('Pengeluaran')),
+                  ],
+                  onChanged: (value) => setDialogState(() => selectedType = value!),
+                ),
+                const SizedBox(height: 16),
+                // Icon Selector
+                Text(
+                  'Icon',
+                  style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await showDialog<int>(
+                      context: context,
+                      builder: (context) => IconPickerDialog(initialIcon: selectedIcon),
+                    );
+                    if (result != null) {
+                      setDialogState(() => selectedIcon = result);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[800]!),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Color(selectedColor).withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            IconData(selectedIcon, fontFamily: 'MaterialIcons'),
+                            color: Color(selectedColor),
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text('Pilih Icon'),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Color Selector
+                Text(
+                  'Warna',
+                  style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await showDialog<int>(
+                      context: context,
+                      builder: (context) => ColorPickerDialog(initialColor: selectedColor),
+                    );
+                    if (result != null) {
+                      setDialogState(() => selectedColor = result);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[800]!),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Color(selectedColor),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white24, width: 2),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text('Pilih Warna'),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppStrings.cancel, style: TextStyle(color: Colors.grey[400])),
+            ),
+            TextButton(
+              onPressed: () async {
+                if (nameController.text.isNotEmpty) {
+                  await DatabaseService.addCategory(
+                    nameController.text,
+                    selectedIcon,
+                    selectedColor,
+                    selectedType,
+                  );
+                  _loadCategories();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text(AppStrings.save, style: TextStyle(color: Color(0xFFA5BFFF))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showEditCategoryDialog(Map<String, dynamic> category) {
+    final nameController = TextEditingController(text: category['name']);
+    int selectedIcon = category['icon'];
+    int selectedColor = category['color'];
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: const Color(0xFF161616),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text(AppStrings.editCategory),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    hintText: 'Nama kategori',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Icon Selector
+                Text(
+                  'Icon',
+                  style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await showDialog<int>(
+                      context: context,
+                      builder: (context) => IconPickerDialog(initialIcon: selectedIcon),
+                    );
+                    if (result != null) {
+                      setDialogState(() => selectedIcon = result);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[800]!),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Color(selectedColor).withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            IconData(selectedIcon, fontFamily: 'MaterialIcons'),
+                            color: Color(selectedColor),
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text('Pilih Icon'),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Color Selector
+                Text(
+                  'Warna',
+                  style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await showDialog<int>(
+                      context: context,
+                      builder: (context) => ColorPickerDialog(initialColor: selectedColor),
+                    );
+                    if (result != null) {
+                      setDialogState(() => selectedColor = result);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[800]!),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Color(selectedColor),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white24, width: 2),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text('Pilih Warna'),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppStrings.cancel, style: TextStyle(color: Colors.grey[400])),
+            ),
+            TextButton(
+              onPressed: () async {
+                if (nameController.text.isNotEmpty) {
+                  await DatabaseService.updateCategory(
+                    category['id'],
+                    {
+                      'name': nameController.text,
+                      'icon': selectedIcon,
+                      'color': selectedColor,
+                    },
+                  );
+                  _loadCategories();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text(AppStrings.save, style: TextStyle(color: Color(0xFFA5BFFF))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(Map<String, dynamic> category) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF161616),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(AppStrings.deleteCategory),
+        content: Text('Apakah kamu yakin ingin menghapus kategori "${category['name']}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.cancel, style: TextStyle(color: Colors.grey[400])),
+          ),
+          TextButton(
+            onPressed: () async {
+              await DatabaseService.deleteCategory(category['id']);
+              _loadCategories();
+              Navigator.pop(context);
+            },
+            child: const Text(AppStrings.delete, style: TextStyle(color: Color(0xFFFF8A80))),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "needmcp": {
+      "type": "http",
+      "url": "https://needmcp.com/mcp",
+      "headers": {
+        "X-API-Key": "sk-need-5DpJtfSv6geZwd3xyx54"
+      }
+    }
+  }
+}

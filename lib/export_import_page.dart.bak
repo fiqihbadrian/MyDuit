@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'dart:html' as html;
+import 'services/database_service.dart';
+
+class ExportImportPage extends StatefulWidget {
+  const ExportImportPage({super.key});
+
+  @override
+  State<ExportImportPage> createState() => _ExportImportPageState();
+}
+
+class _ExportImportPageState extends State<ExportImportPage> {
+  bool isLoading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF000000),
+      appBar: AppBar(
+        title: const Text('Export & Import Data', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Export Section
+            _buildSectionCard(
+              icon: Icons.upload_file,
+              title: 'Export Data',
+              description: 'Download semua data kamu sebagai file backup',
+              buttonText: 'Export Data',
+              buttonColor: const Color(0xFFA5BFFF),
+              onPressed: _exportData,
+            ),
+
+            const SizedBox(height: 16),
+
+            // Import Section
+            _buildSectionCard(
+              icon: Icons.download,
+              title: 'Import Data',
+              description: 'Restore data dari file backup sebelumnya',
+              buttonText: 'Import Data',
+              buttonColor: const Color(0xFF4CAF50),
+              onPressed: _importData,
+            ),
+
+            const SizedBox(height: 24),
+
+            // Warning
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF8A80).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFF8A80).withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: const Color(0xFFFF8A80)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Import data akan menghapus semua data yang ada saat ini!',
+                      style: TextStyle(color: Colors.grey[300], fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            if (isLoading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(color: Color(0xFFA5BFFF)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    required String buttonText,
+    required Color buttonColor,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161616),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: buttonColor.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: buttonColor, size: 28),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: buttonColor,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: Text(
+                buttonText,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _exportData() async {
+    setState(() => isLoading = true);
+
+    try {
+      // Get all data
+      final data = DatabaseService.exportAllData();
+      
+      // Convert to JSON
+      final jsonString = jsonEncode(data);
+      
+      // Create blob and download
+      final bytes = utf8.encode(jsonString);
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.document.createElement('a') as html.AnchorElement
+        ..href = url
+        ..style.display = 'none'
+        ..download = 'myduit_backup_${DateTime.now().millisecondsSinceEpoch}.json';
+      html.document.body?.children.add(anchor);
+      anchor.click();
+      html.document.body?.children.remove(anchor);
+      html.Url.revokeObjectUrl(url);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Data berhasil di-export!'),
+            backgroundColor: Color(0xFF4CAF50),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: const Color(0xFFFF5252),
+          ),
+        );
+      }
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
+
+  void _importData() async {
+    // Create file input element
+    final uploadInput = html.FileUploadInputElement()..accept = '.json';
+    uploadInput.click();
+
+    uploadInput.onChange.listen((e) async {
+      final files = uploadInput.files;
+      if (files!.isEmpty) return;
+
+      final file = files[0];
+      final reader = html.FileReader();
+
+      reader.onLoadEnd.listen((e) async {
+        setState(() => isLoading = true);
+
+        try {
+          final jsonString = reader.result as String;
+          final data = jsonDecode(jsonString);
+
+          // Show confirmation dialog
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              backgroundColor: const Color(0xFF161616),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text('Konfirmasi Import'),
+              content: const Text(
+                'Semua data yang ada saat ini akan dihapus dan diganti dengan data dari file backup. Lanjutkan?',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text('Batal', style: TextStyle(color: Colors.grey[400])),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Import', style: TextStyle(color: Color(0xFF4CAF50))),
+                ),
+              ],
+            ),
+          );
+
+          if (confirm == true) {
+            await DatabaseService.importAllData(data);
+
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Data berhasil di-import!'),
+                  backgroundColor: Color(0xFF4CAF50),
+                ),
+              );
+              Navigator.pop(context, true); // Return to refresh main page
+            }
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Error: $e'),
+                backgroundColor: const Color(0xFFFF5252),
+              ),
+            );
+          }
+        } finally {
+          setState(() => isLoading = false);
+        }
+      });
+
+      reader.readAsText(file);
+    });
+  }
+}

@@ -1,0 +1,351 @@
+import 'package:flutter/material.dart';
+import 'wallet_detail_page.dart';
+import 'services/database_service.dart';
+import 'services/app_strings.dart';
+import 'add_wallet_page.dart';
+import 'edit_wallet_page.dart';
+
+class WalletPage extends StatefulWidget {
+  const WalletPage({super.key});
+
+  @override
+  State<WalletPage> createState() => _WalletPageState();
+}
+
+class _WalletPageState extends State<WalletPage> {
+  List<Map<String, dynamic>> wallets = [];
+  double totalBalance = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  void _loadData() {
+    setState(() {
+      wallets = DatabaseService.getWallets();
+      totalBalance = DatabaseService.getTotalBalance();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Wallet', style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddWalletPage()),
+              );
+              if (result == true) {
+                _loadData();
+              }
+            },
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (value) {
+              if (value == 'sort_name') {
+                setState(() {
+                  wallets.sort((a, b) => a['name'].compareTo(b['name']));
+                });
+              } else if (value == 'sort_balance') {
+                setState(() {
+                  wallets.sort((a, b) => b['balance'].compareTo(a['balance']));
+                });
+              } else if (value == 'manage') {
+                _showManageWalletsDialog();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'sort_name',
+                child: Row(
+                  children: [
+                    Icon(Icons.sort_by_alpha, size: 20),
+                    SizedBox(width: 12),
+                    Text('Sort A-Z'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'sort_balance',
+                child: Row(
+                  children: [
+                    Icon(Icons.account_balance_wallet, size: 20),
+                    SizedBox(width: 12),
+                    Text('Sort by Balance'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'manage',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, size: 20),
+                    SizedBox(width: 12),
+                    Text(AppStrings.myWallets),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Total Balance Card
+            Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF161616),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              width: double.infinity,
+              child: Column(
+                children: [
+                  Text(
+                    AppStrings.totalBalance,
+                    style: TextStyle(color: Colors.grey[400], fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Rp ${_formatNumber(totalBalance)}',
+                    style: const TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Wallets Grid
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1,
+                ),
+                itemCount: wallets.length,
+                itemBuilder: (context, index) {
+                  final wallet = wallets[index];
+                  return _buildWalletCard(wallet);
+                },
+              ),
+            ),
+            const SizedBox(height: 100),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWalletCard(Map<String, dynamic> wallet) {
+    return GestureDetector(
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => WalletDetailPage(
+              walletName: wallet['name'],
+              balance: wallet['balance'],
+              walletColor: Color(wallet['color']),
+              walletIcon: IconData(wallet['icon'], fontFamily: 'MaterialIcons'),
+            ),
+          ),
+        );
+        _loadData(); // Refresh after returning from detail
+      },
+      onLongPress: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EditWalletPage(
+              walletId: wallet['id'],
+              currentName: wallet['name'],
+              currentBalance: wallet['balance'],
+              currentIcon: wallet['icon'],
+              currentColor: wallet['color'],
+            ),
+          ),
+        );
+        if (result == true) {
+          _loadData();
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161616),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Color(wallet['color']).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    IconData(wallet['icon'], fontFamily: 'MaterialIcons'),
+                    color: Color(wallet['color']),
+                    size: 28,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditWalletPage(
+                          walletId: wallet['id'],
+                          currentName: wallet['name'],
+                          currentBalance: wallet['balance'],
+                          currentIcon: wallet['icon'],
+                          currentColor: wallet['color'],
+                        ),
+                      ),
+                    );
+                    if (result == true) {
+                      _loadData();
+                    }
+                  },
+                  child: Icon(
+                    Icons.edit,
+                    size: 20,
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  wallet['name'],
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Rp ${_formatNumber(wallet['balance'])}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(wallet['color']),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showManageWalletsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF161616),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(AppStrings.myWallets),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: wallets.length,
+            itemBuilder: (context, index) {
+              final wallet = wallets[index];
+              return ListTile(
+                leading: Icon(
+                  IconData(wallet['icon'], fontFamily: 'MaterialIcons'),
+                  color: Color(wallet['color']),
+                ),
+                title: Text(wallet['name']),
+                subtitle: Text('Rp ${_formatNumber(wallet['balance'])}'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete, color: Color(0xFFFF8A80)),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _confirmDeleteWallet(wallet);
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.close, style: TextStyle(color: Color(0xFFA5BFFF))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteWallet(Map<String, dynamic> wallet) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF161616),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(AppStrings.deleteWallet),
+        content: Text('Apakah kamu yakin ingin menghapus wallet "${wallet['name']}"? Transaksi terkait akan tetap ada.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.cancel, style: TextStyle(color: Colors.grey[400])),
+          ),
+          TextButton(
+            onPressed: () async {
+              await DatabaseService.deleteWallet(wallet['id']);
+              Navigator.pop(context);
+              _loadData();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(AppStrings.walletDeleted),
+                  backgroundColor: Color(0xFF4CAF50),
+                ),
+              );
+            },
+            child: Text(AppStrings.delete, style: TextStyle(color: Color(0xFFFF8A80))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatNumber(double number) {
+    return number.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+  }
+}
+
