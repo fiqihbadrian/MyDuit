@@ -105,8 +105,43 @@ python dev.py
 | `flutter run` dingin (Gradle + install) | ~19 detik |
 | `flutter build apk --debug` | 24–38 detik |
 | `flutter build apk` pertama kali (download Gradle 8.14, 706 MB) | ~16 menit (sekali saja) |
+| `flutter build apk --release --no-tree-shake-icons` | ~155 detik, APK 59–62 MB |
 
 **Aturan:** saat development **jangan** pakai `flutter build apk`. Pakai `dev.py`.
+
+---
+
+## 4b. Cara rilis APK (konvensi yang dipakai repo ini)
+
+```bash
+# 1. naikkan versi di pubspec.yaml  (mis. 1.0.10+10 -> 1.0.11+11)
+#    format: <versionName>+<versionCode>, versionCode WAJIB naik
+
+# 2. build
+flutter build apk --release --no-tree-shake-icons
+#    --no-tree-shake-icons WAJIB: app ini memakai IconData() non-const
+#    (icon dari database), tanpa flag itu build gagal:
+#    "Avoid non-constant invocations of IconData"
+
+# 3. rename ikut konvensi aset release
+cp build/app/outputs/flutter-apk/app-release.apk MyUang-<versi>.apk
+#    aset release: MyUang-1.0.10.apk  (bukan MyDuit_*, walau repo sudah MyDuit)
+
+# 4. tag + release, judul release = nomor versi tanpa 'v'
+git tag v<versi> && git push origin v<versi>
+gh release create v<versi> MyUang-<versi>.apk -t "<versi>"
+```
+
+Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`.
+
+> **PENTING — keystore release hilang.** `android/key.properties` + file `.jks`
+> tidak ada di mesin ini dan tidak pernah ter-commit (gitignored). Akibatnya
+> APK rilis sekarang ditandatangani **debug key** (`CN=Android Debug`),
+> sedangkan rilis lama `v1.0.9` memakai `CN=MyUang` (SHA-256
+> `736fb02b…5f50`). Android **menolak update** kalau tanda tangannya beda:
+> pengguna versi lama harus uninstall dulu (data Hive hilang kecuali sudah
+> export JSON). Kalau keystore asli ditemukan, taruh di `android/` sebagai
+> `key.properties` + `.jks` dan build ulang → tanda tangan kembali konsisten.
 
 ---
 
