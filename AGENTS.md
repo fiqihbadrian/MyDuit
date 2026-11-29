@@ -1,0 +1,190 @@
+# AGENTS.md — MyDuit
+
+Dokumen ini adalah **memori proyek** untuk sesi agen berikutnya. Baca dulu sebelum
+mengerjakan apa pun, supaya tidak mengulang riset toolchain dari nol.
+
+Terakhir diperbarui: 2026-11-29
+
+---
+
+## 1. Apa ini
+
+Aplikasi keuangan pribadi Flutter (multi-wallet, goals, analytics, export Excel,
+backup Google Drive, PIN lock, notifikasi, multi-bahasa).
+
+- Nama paket: `my_duit`
+- `applicationId`: `dev.fiqihbadrian.myuang` (namespace: `com.example.my_duit`)
+- Versi: `1.0.10+10`
+- Dart SDK constraint: `^3.10.4`
+- Repo: `https://github.com/fiqihbadrian/MyDuit` (branch `main`)
+  (sebelumnya bernama `MyUang`, sudah di-rename di GitHub)
+
+---
+
+## 2. Toolchain — JANGAN diubah tanpa alasan kuat
+
+Semua ini **sudah terpasang dan terbukti bisa build**. Ubah satu saja, build rusak lagi.
+
+| Komponen | Versi | Lokasi |
+|---|---|---|
+| Flutter | **3.38.5** (Dart 3.10.4) | `D:\dev\flutter338\flutter` |
+| JDK | **17** (Temurin) | `D:\dev\jdk17` |
+| Android SDK | 36.0.0 / platform android-37 | `C:\Users\User\AppData\Local\Android\Sdk` |
+| AVD | `Medium_Phone_API_37.0` (x86_64, PlayStore) | `C:\Users\User\.android\avd` |
+| Gradle wrapper | **8.14-all** | `android/gradle/wrapper/gradle-wrapper.properties` |
+| AGP | **8.11.1** | `android/settings.gradle.kts` |
+| Kotlin (KGP) | **2.2.20** | `android/settings.gradle.kts` |
+| Pub cache | ~458 MB | `D:\dev\cache\pub` |
+| Gradle cache | ~1.6 GB | `D:\dev\cache\gradle` |
+
+### Environment shell (Linux/git-bash)
+```bash
+source /d/dev/fenv.sh
+```
+Isinya: `PUB_CACHE`, `GRADLE_USER_HOME`, `ANDROID_HOME`, `JAVA_HOME`, `PATH`.
+
+### ⚠️ JEBAKAN TERBESAR: jangan upgrade Flutter
+**Flutter 3.50.1 TIDAK BISA build proyek ini.** Alasannya:
+
+- Flutter 3.50.1 butuh Gradle ≥ 9.3.1 + AGP ≥ 9.1.1.
+- AGP 9 mewajibkan **built-in Kotlin** dan **membuang** plugin `kotlin-android`.
+- Tapi plugin pihak ketiga yang dipakai proyek ini **masih pakai `kotlin-android`**:
+  - `image_picker_android-0.8.13+17/android/build.gradle.kts`
+  - `shared_preferences_android-2.4.23/android/build.gradle.kts`
+  - `share_plus-7.2.2/android/build.gradle`
+  - (`file_picker`, `google_sign_in_android`, `flutter_plugin_android_lifecycle` juga)
+- File-file itu ada di **pub cache** (`D:\dev\cache\pub\hosted\pub.dev\`), bukan di repo.
+  Mem-patch mereka = kerja sia-sia, akan hilang setiap `pub get`.
+
+**Solusi yang dipakai: pakai Flutter 3.38.5** — Dart-nya 3.10.4, persis sesuai
+`pubspec.yaml` (`sdk: ^3.10.4`). Tidak perlu menyentuh Gradle/AGP sama sekali.
+
+Kalau suatu hari **harus** upgrade Flutter: pastikan semua dependency di
+`pubspec.yaml` sudah rilis versi yang mendukung AGP 9 built-in Kotlin, **atau**
+turunkan paket-paket itu ke versi yang tidak memakai `kotlin-android`.
+
+---
+
+## 3. Cara menjalankan
+
+### Emulator — butuh driver kernel (admin)
+```bash
+sc query aehd          # harus STATE: 4 RUNNING
+emulator -accel-check  # harus "AEHD ... is installed and usable"
+```
+Kalau STOPPED / tidak ada → double-click **`start-emulator.bat`**, klik **YES** di UAC.
+Driver `aehd` (Android Emulator Hypervisor Driver 2.2) sudah terpasang di
+`C:\Users\User\AppData\Local\Android\Sdk\extras\google\Android_Emulator_Hypervisor_Driver`.
+Service `aehd` butuh admin untuk start; file `.sys` sudah ada di
+`C:\Windows\System32\drivers\aehd.sys` dan `START_TYPE: SYSTEM_START`
+(jadi **reboot juga akan menyalakannya otomatis**).
+
+> Catatan: mesin ini **tidak** punya Hyper-V/VBS aktif, jadi **AEHD wajib**.
+> Mode TCG (`-accel off`) pernah dicoba → emulator tidak pernah boot / segfault. Jangan diulang.
+
+### Dev loop (hot reload) — INI YANG DIPAKAI SEHARI-HARI
+```bash
+cd D:\Fiqih\MyDuit
+python dev.py
+```
+`dev.py` menjalankan `flutter run`, lalu **otomatis hot reload setiap kali file `.dart` disimpan**.
+
+### Script bantu
+- `start-emulator.bat` — nyalakan driver + emulator (butuh UAC sekali)
+- `run-app.bat` — nyalakan emulator (kalau perlu) + `flutter run`
+- `dev.py` — dev loop dengan auto hot reload
+
+---
+
+## 4. Angka waktu (terukur di mesin ini)
+
+| Aksi | Waktu |
+|---|---|
+| Hot reload (`r`) | **0,55–0,66 detik** |
+| Hot restart (`R`) | **1,57 detik** |
+| `flutter run` dingin (Gradle + install) | ~19 detik |
+| `flutter build apk --debug` | 24–38 detik |
+| `flutter build apk` pertama kali (download Gradle 8.14, 706 MB) | ~16 menit (sekali saja) |
+
+**Aturan:** saat development **jangan** pakai `flutter build apk`. Pakai `dev.py`.
+
+---
+
+## 5. Arsitektur kode
+
+### Data layer — Hive (NoSQL lokal), tanpa SQL/`sqflite`
+`lib/services/database_service.dart` (710 baris, semua `static`) adalah **satu-satunya
+gerbang data**. Jangan akses `Hive.box(...)` langsung dari UI.
+
+```
+wallets        → id, name, icon, color, balance, order, linkedApps
+categories     → id, name, icon, color, type ('income'|'expense')
+transactions   → id, type ('income'|'expense'|'transfer'), walletId,
+                 destinationWalletId, categoryId, amount, description,
+                 attachmentPath, dateTime, isRecurring, recurringPeriod, createdAt
+goals          → targetAmount, currentAmount, deadline, description
+profile        → data profil user
+pending_notifs → antrian notifikasi
+```
+
+Poin penting:
+- `DatabaseService._updateWalletBalances()` / `_reverseWalletBalances()` otomatis
+  menyesuaikan saldo wallet saat transaksi dibuat/diubah/dihapus. **Jangan ubah saldo manual.**
+- Model Hive ada di `lib/models/`, digenerate `.g.dart` oleh `hive_generator`.
+  Kalau ubah `@HiveField` → **wajib** jalankan:
+  ```bash
+  dart run build_runner build --delete-conflicting-outputs
+  ```
+- Menambah box baru aman (tidak merusak data lama). Menambah field ke
+  `@HiveType` juga aman **selama** pakai `@HiveField` number baru, jangan yang lama.
+
+### UI
+- `lib/main.dart` (1220 baris) — shell navigasi utama
+- 40 file `.dart` di `lib/` — satu file per halaman
+- Tema terpusat: `lib/theme/sanity_theme.dart` (571 baris), font Poppins + IBMPlexMono
+- Design token lengkap: **`DESIGN.md`** (706 baris) — baca ini sebelum bikin UI baru
+- String multi-bahasa: `lib/services/app_strings.dart`
+- Widget reusable: `lib/widgets/`
+
+---
+
+## 6. Perubahan yang sudah dilakukan (vs commit asli `b983176`)
+
+Hanya **1 file** diubah + 3 file baru:
+
+**`android/app/build.gradle.kts`** — `signingConfig` untuk `release` dan `debug`
+sekarang fallback ke debug key kalau `key.properties` tidak ada:
+```kotlin
+signingConfig =
+    if (keystorePropertiesFile.exists()) signingConfigs.getByName("release")
+    else signingConfigs.getByName("debug")
+```
+Alasan: `key.properties` di-gitignore, jadi clone baru tidak punya keystore →
+build gagal `SigningConfig "release" is missing required property "storeFile"`.
+Release signing asli tetap utuh kalau `key.properties` ada.
+
+**File baru:** `dev.py`, `start-emulator.bat`, `run-app.bat` (+ `AGENTS.md` ini).
+
+---
+
+## 7. Hal yang belum selesai / catatan
+
+- `flutter pub get` mengeluarkan peringatan **symlink / Developer Mode** di Windows.
+  Build tetap jalan; hanya peringatan. Kalau mau hilang: aktifkan Developer Mode
+  (butuh admin).
+- `.vscode/mcp.json` **ikut ter-commit** dan berisi API key pihak ketiga.
+  Sebaiknya pindahkan keluar repo / tambahkan ke `.gitignore` (belum dilakukan).
+- Visual Studio belum terpasang → target Windows desktop belum bisa dipakai.
+  Target yang bisa: Android emulator, Chrome/Edge (web ada masalah renderer).
+- Screenshot emulator: `adb shell screencap -p /sdcard/x.png` lalu `adb pull`.
+  **Pakai `MSYS_NO_PATHCONV=1`** di git-bash, kalau tidak path `/sdcard/...` dirusak.
+
+---
+
+## 8. Preferensi user
+
+- Bahasa: **Indonesia**.
+- Instalasi baru: utamakan **disk D**, C hanya kalau tidak bisa.
+- **Jangan** download ulang dari nol kalau file sudah ada.
+- Tidak suka menunggu lama / eksplorasi bertele-tele. Kerjakan langsung, laporkan hasil.
+- Ingin **lihat hasil cepat** → pakai hot reload (`dev.py`), bukan rebuild.

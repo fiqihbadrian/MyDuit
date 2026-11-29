@@ -50,7 +50,14 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Fall back to the debug key when no key.properties is present
+            // (the keystore is gitignored, so a fresh clone has none).
+            signingConfig =
+                if (keystorePropertiesFile.exists()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
         // Signed with the release key on purpose. The phone already carries a
         // release install, and Android refuses to replace an app whose
@@ -58,7 +65,12 @@ android {
         // uninstall, taking the Hive data with it. Matching the key lets
         // `flutter run` overwrite in place. Release signing is untouched.
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig =
+                if (keystorePropertiesFile.exists()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
         }
     }
 }
