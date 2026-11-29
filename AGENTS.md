@@ -119,13 +119,37 @@ gerbang data**. Jangan akses `Hive.box(...)` langsung dari UI.
 ```
 wallets        → id, name, icon, color, balance, order, linkedApps
 categories     → id, name, icon, color, type ('income'|'expense')
-transactions   → id, type ('income'|'expense'|'transfer'), walletId,
-                 destinationWalletId, categoryId, amount, description,
-                 attachmentPath, dateTime, isRecurring, recurringPeriod, createdAt
+transactions   → id, type ('income'|'expense'|'transfer'|'goal_deposit'|'goal_withdraw'),
+                 walletId, destinationWalletId, categoryId, goalId, amount,
+                 description, attachmentPath, dateTime, isRecurring,
+                 recurringPeriod, createdAt
 goals          → targetAmount, currentAmount, deadline, description
-profile        → data profil user
+profile        → data profil user + 'weeklyPlan' (rencana mingguan)
+budgets        → categoryId, amount, period ('weekly')
 pending_notifs → antrian notifikasi
 ```
+
+**`profile['weeklyPlan']`** (ditambahkan) berisi:
+`weeklyIncomeTarget`, `weeklySpendLimit`, `autoSaveEnabled`, `autoSaveAmount`,
+`autoSaveGoalId`, `weekStartsOn`. Disimpan di profil supaya ikut export/import
+JSON dan backup Google Drive tanpa perlu box baru.
+
+### Siklus mingguan (fitur baru)
+- `lib/services/weekly_cycle.dart` — batas minggu (Senin 00:00 → Minggu 23:59),
+  `stat()`, `recent(n)`, `WeeklyStat.freeToSpend` / `daysLeft`.
+- `lib/weekly_page.dart` — tab ke-2 "Minggu Ini": sisa bebas minggu ini,
+  rincian per kategori vs anggaran, sisihan otomatis, grafik batang 8 minggu.
+- `lib/services/simulation_seeder.dart` — isi data contoh 8 minggu
+  (Rp 150.000 rekening + Rp 150.000 tunai/minggu, Rp 25.000 disisihkan).
+- `DatabaseService._applyAutoSaveRule()` dipanggil dari `addTransaction`
+  untuk `income`: menyisihkan `autoSaveAmount` ke `autoSaveGoalId`
+  **sekali per minggu** (bukan sekali per transaksi — pemasukan user datang
+  dua potongan di hari yang sama). Pakai `applyAutoSave: false` saat
+  memanggil dari dalam aturan itu sendiri atau saat import.
+
+> Catatan: nama bulan di `WeeklyCycle.label()` diambil dari `AppStrings`,
+> **bukan** `DateFormat('id_ID')`. Locale intl tidak diinisialisasi di app ini
+> dan memanggilnya melempar `LocaleDataException` saat build pertama.
 
 Poin penting:
 - `DatabaseService._updateWalletBalances()` / `_reverseWalletBalances()` otomatis
@@ -163,7 +187,19 @@ Alasan: `key.properties` di-gitignore, jadi clone baru tidak punya keystore →
 build gagal `SigningConfig "release" is missing required property "storeFile"`.
 Release signing asli tetap utuh kalau `key.properties` ada.
 
-**File baru:** `dev.py`, `start-emulator.bat`, `run-app.bat` (+ `AGENTS.md` ini).
+**File baru:** `dev.py`, `start-emulator.bat`, `run-app.bat` (+ `AGENTS.md` ini),
+`lib/services/weekly_cycle.dart`, `lib/services/simulation_seeder.dart`,
+`lib/weekly_page.dart`.
+
+**Fitur baru (siklus mingguan + auto-sisih):**
+- Tab ke-2 "Minggu Ini" (nav bar 5 → 6 item, ikon `event_repeat`).
+- Home: ringkasan "Minggu ini" menggantikan "Bulan ini", plus kartu
+  "Aman dipakai minggu ini" dan penanda "disisihkan Rp x" / "belum nabung".
+- Anggaran per kategori (mingguan) + bar yang berubah merah hanya kalau lewat.
+- Auto-sisih: potong `autoSaveAmount` dari pemasukan pertama tiap minggu,
+  sekali per minggu, langsung ke target. Bisa dimatikan lewat `weeklyPlan`.
+- Tombol "Isi data simulasi" (ikon ✨ di app bar tab Minggu Ini) — **menghapus**
+  transaksi/target/anggaran/wallet lalu mengisi 8 minggu contoh.
 
 ---
 

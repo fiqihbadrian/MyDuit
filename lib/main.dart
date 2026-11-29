@@ -7,11 +7,13 @@ import 'wallet_page.dart';
 import 'analytics_page.dart';
 import 'more_page.dart';
 import 'goals_page.dart';
+import 'weekly_page.dart';
 import 'add_transaction_page.dart';
 import 'services/database_service.dart';
 import 'services/language_service.dart';
 import 'services/app_strings.dart';
 import 'services/notification_service.dart';
+import 'services/weekly_cycle.dart';
 import 'notif_pending_page.dart';
 import 'widgets/custom_bottom_navbar.dart';
 import 'pin_lock_screen.dart';
@@ -210,15 +212,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         currentPage = HomePage(refreshToken: _refreshToken);
         break;
       case 1:
-        currentPage = const AnalyticsPage();
+        currentPage = const WeeklyPage();
         break;
       case 2:
-        currentPage = const WalletPage();
+        currentPage = const AnalyticsPage();
         break;
       case 3:
-        currentPage = const GoalsPage();
+        currentPage = const WalletPage();
         break;
       case 4:
+        currentPage = const GoalsPage();
+        break;
+      case 5:
         currentPage = const MorePage();
         break;
       default:
@@ -252,6 +257,7 @@ class _HomePageState extends State<HomePage> {
   double totalBalance = 0;
   double income = 0;
   double expense = 0;
+  WeeklyStat? _week;
   String selectedFilter = 'all'; // Use lowercase keys: 'all', 'income', 'expense'
   List<Map<String, dynamic>> transactions = [];
   bool isSearching = false;
@@ -282,6 +288,11 @@ class _HomePageState extends State<HomePage> {
       totalBalance = DatabaseService.getTotalBalance();
       income = DatabaseService.getMonthlyIncome();
       expense = DatabaseService.getMonthlyExpense();
+      // Monthly totals are kept for the all-time balance card's context, but
+      // the live figure on screen is the week: that is the cycle the money
+      // actually arrives on, and a monthly number four weeks out of date tells
+      // the user nothing about whether they can afford something today.
+      _week = WeeklyCycle.stat(WeeklyCycle.startOfWeek(DateTime.now()));
       transactions = DatabaseService.getTransactions();
       pendingCount = NotificationService.pendingCount();
     });
@@ -316,6 +327,13 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final netIncome = income - expense;
+    // Prefer the week. Falling back to the monthly figures only when the
+    // weekly stat has not loaded yet keeps the card from flashing zeros.
+    final w = _week;
+    final weekIncome = w?.income ?? income;
+    final weekExpense = w?.expense ?? expense;
+    final weekNet = w?.net ?? netIncome;
+    final safeToSpend = w?.freeToSpend ?? weekNet;
     
     return Scaffold(
       appBar: AppBar(
@@ -433,18 +451,122 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Balance above is all-time; these three reset every month.
+                  // Balance above is all-time; these three reset every week.
+                  // Watching a figure that only resets once a month while the
+                  // money arrives once a week means most of the month is spent
+                  // on a number that no longer describes anything.
                   Text(
-                    AppStrings.thisMonth,
+                    AppStrings.thisWeek,
                     style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Expanded(child: _buildSummaryItem(AppStrings.income, income, const Color(0xFF19D600), _hideBalance)),
-                      Expanded(child: _buildSummaryItem(AppStrings.expense, expense, const Color(0xFFEF4444), _hideBalance)),
-                      Expanded(child: _buildSummaryItem(AppStrings.net, netIncome, const Color(0xFFAFCBEE), _hideBalance)),
+                      Expanded(child: _buildSummaryItem(AppStrings.income, weekIncome, const Color(0xFF19D600), _hideBalance)),
+                      Expanded(child: _buildSummaryItem(AppStrings.expense, weekExpense, const Color(0xFFEF4444), _hideBalance)),
+                      Expanded(child: _buildSummaryItem(AppStrings.net, weekNet, const Color(0xFFAFCBEE), _hideBalance)),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  // The honest number: what is actually left to use, not what
+                  // came in. Shown last and set apart, because it is the one
+                  // number that decides whether the casing gets bought.
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B0B0B),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: safeToSpend >= 0
+                            ? const Color(0xFF19D600).withOpacity(0.35)
+                            : const Color(0xFFEF4444).withOpacity(0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          safeToSpend >= 0
+                              ? Icons.savings_outlined
+                              : Icons.warning_amber_rounded,
+                          size: 18,
+                          color: safeToSpend >= 0
+                              ? const Color(0xFF19D600)
+                              : const Color(0xFFEF4444),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Aman dipakai minggu ini',
+                                style: TextStyle(
+                                  color: Color(0xFFB9B9B9),
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                _hideBalance
+                                    ? 'Rp ***'
+                                    : 'Rp ${_formatNumber(safeToSpend.abs())}',
+                                style: TextStyle(
+                                  color: safeToSpend >= 0
+                                      ? const Color(0xFFFFFFFF)
+                                      : const Color(0xFFEF4444),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (w != null && w.saved > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF19D600).withOpacity(0.14),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              _hideBalance
+                                  ? 'disisihkan'
+                                  : 'disisihkan Rp ${_formatNumber(w.saved)}',
+                              style: const TextStyle(
+                                color: Color(0xFF19D600),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        if (w != null && w.saved == 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF4444).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'belum nabung',
+                              style: TextStyle(
+                                color: Color(0xFFEF4444),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),

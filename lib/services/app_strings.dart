@@ -26,6 +26,7 @@ class AppStrings {
   static String get expense => _get('Expense', 'Expense');
   static String get net => _get('Net', 'Net');
   static String get thisMonth => _get('This month', 'Bulan ini');
+  static String get thisWeek => _get('This week', 'Minggu ini');
   static String get all => _get('All', 'Semua');
   static String get noTransactions => _get('No transactions yet', 'Belum ada transaksi');
   static String get tapPlusToAdd => _get('Tap + button to add', 'Tekan tombol + untuk menambah');

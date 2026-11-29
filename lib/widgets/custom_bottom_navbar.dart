@@ -11,11 +11,23 @@ class CustomBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Six destinations, not five: the weekly view is the one screen that
+  /// answers the question this app exists for, and it has to be reachable
+  /// without opening a menu first.
+  static const List<IconData> _icons = <IconData>[
+    Icons.home_rounded,
+    Icons.event_repeat_rounded,
+    Icons.bar_chart_rounded,
+    Icons.wallet_rounded,
+    Icons.flag_rounded,
+    Icons.more_horiz_rounded,
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(
-        horizontal: SanitySpacing.lg,
+        horizontal: SanitySpacing.md,
         vertical: SanitySpacing.md,
       ),
       decoration: BoxDecoration(
@@ -30,11 +42,7 @@ class CustomBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(0, Icons.home_rounded),
-              _buildNavItem(1, Icons.bar_chart_rounded),
-              _buildNavItem(2, Icons.wallet_rounded),
-              _buildNavItem(3, Icons.flag_rounded),
-              _buildNavItem(4, Icons.more_horiz_rounded),
+              for (var i = 0; i < _icons.length; i++) _buildNavItem(i, _icons[i]),
             ],
           ),
         ),
@@ -58,8 +66,8 @@ class CustomBottomNavBar extends StatelessWidget {
               child: AnimatedContainer(
                 duration: SanityMotion.normal,
                 curve: Curves.easeInOut,
-                width: 44,
-                height: 44,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   color:
                       isSelected ? SanityColors.secondary : Colors.transparent,
@@ -69,7 +77,7 @@ class CustomBottomNavBar extends StatelessWidget {
                   icon,
                   color:
                       isSelected ? SanityColors.onPrimary : SanityColors.stone,
-                  size: 22,
+                  size: 21,
                 ),
               ),
             ),

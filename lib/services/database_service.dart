@@ -9,6 +9,7 @@ class DatabaseService {
   static const String profileBox = 'profile';
   static const String goalsBox = 'goals';
   static const String pendingNotifsBox = 'pending_notifs';
+  static const String budgetsBox = 'budgets';
 
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -19,6 +20,7 @@ class DatabaseService {
     await Hive.openBox(profileBox);
     await Hive.openBox(goalsBox);
     await Hive.openBox(pendingNotifsBox);
+    await Hive.openBox(budgetsBox);
     
     // Initialize with default data if empty
     await _initializeDefaultData();
@@ -331,7 +333,11 @@ class DatabaseService {
   // Transaction operations
   /// [createdAt] keeps the ordering honest for transactions rebuilt from a
   /// notification that arrived while the app was closed.
-  static Future<String> addTransaction(Map<String, dynamic> transaction, {String? createdAt}) async {
+  ///
+  /// [applyAutoSave] is false when the caller is the auto-save itself or an
+  /// import: an imported income must not silently spawn a deposit that the
+  /// file never contained.
+  static Future<String> addTransaction(Map<String, dynamic> transaction, {String? createdAt, bool applyAutoSave = true}) async {
     final box = Hive.box(transactionsBox);
     final id = 'tx_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(1000)}';
     transaction['id'] = id;
@@ -341,8 +347,75 @@ class DatabaseService {
     
     // Update wallet balances
     await _updateWalletBalances(transaction);
+
+    if (applyAutoSave) await _applyAutoSaveRule(transaction);
     
     return id;
+  }
+
+  /// Sisihan otomatis tepat setelah pemasukan tercatat.
+  ///
+  /// Kenapa di sini dan bukan di akhir minggu: sisihan yang menunggu "sisa"
+  /// tidak akan pernah terjadi, karena sisa itu selalu nol. Uangnya harus
+  /// pindah sebelum sempat dilihat sebagai saldo yang bisa dipakai.
+  ///
+  /// Sekali per minggu, bukan sekali per transaksi: pemasukan user datang
+  /// dalam dua potongan (rekening + tunai) di hari yang sama, dan memotong
+  /// dua kali akan menyisihkan dua kali lipat dari yang direncanakan.
+  static Future<void> _applyAutoSaveRule(Map<String, dynamic> transaction) async {
+    if (transaction['type'] != 'income') return;
+
+    final plan = getWeeklyPlan();
+    if (plan['autoSaveEnabled'] != true) return;
+
+    final amount = (plan['autoSaveAmount'] as num?)?.toDouble() ?? 0.0;
+    if (amount <= 0) return;
+
+    final goalId = plan['autoSaveGoalId'] as String?;
+    if (goalId == null) return;
+
+    final goal = getGoal(goalId);
+    if (goal == null) return;
+
+    // Sudah menyisihkan minggu ini? Jangan potong lagi.
+    final raw = transaction['dateTime'];
+    final at = raw == null
+        ? DateTime.now()
+        : (DateTime.tryParse(raw.toString()) ?? DateTime.now());
+    final weekStart = DateTime(at.year, at.month, at.day)
+        .subtract(Duration(days: at.weekday - DateTime.monday));
+    final end = weekStart.add(const Duration(days: 7));
+    final alreadySaved = getTransactions(goalId: goalId).any((tx) {
+      if (tx['description'] != 'Sisihan otomatis') return false;
+      final d = DateTime.tryParse((tx['dateTime'] ?? tx['createdAt']).toString());
+      return d != null && !d.isBefore(weekStart) && d.isBefore(end);
+    });
+    if (alreadySaved) return;
+
+    // Tidak boleh menyisihkan lebih dari yang baru masuk, atau lebih dari
+    // yang benar-benar masih ada di wallet itu.
+    final income = (transaction['amount'] as num).toDouble();
+    final wallet = getWallet(transaction['walletId']);
+    if (wallet == null) return;
+
+    var save = amount > income ? income : amount;
+    final balance = (wallet['balance'] as num).toDouble();
+    if (balance < save) save = balance;
+    if (save <= 0) return;
+
+    await addTransaction({
+      'type': 'goal_deposit',
+      'walletId': transaction['walletId'],
+      'destinationWalletId': null,
+      'categoryId': null,
+      'goalId': goalId,
+      'amount': save,
+      'description': 'Sisihan otomatis',
+      'attachmentPath': null,
+      'dateTime': at.toIso8601String(),
+      'isRecurring': false,
+      'recurringPeriod': null,
+    }, applyAutoSave: false);
   }
 
   static Future<void> updateTransaction(String transactionId, Map<String, dynamic> updatedTransaction) async {
@@ -706,5 +779,81 @@ class DatabaseService {
   static double getTotalGoalsTarget() {
     final goals = getGoals();
     return goals.fold(0.0, (sum, goal) => sum + goal['targetAmount']);
+  }
+
+  // ------------------------------------------------------------------
+  // Weekly budgets
+  //
+  // One row per category. `amount` is the ceiling for a single week, because
+  // this user's income lands weekly and the whole allowance resets every
+  // Monday — a monthly ceiling would be four times too big to be any use as
+  // a spending guard.
+  // ------------------------------------------------------------------
+
+  static List<Map<String, dynamic>> getBudgets() {
+    final box = Hive.box(budgetsBox);
+    return box.values
+        .cast<Map<dynamic, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  static Map<String, dynamic>? getBudgetForCategory(String? categoryId) {
+    if (categoryId == null) return null;
+    for (final b in getBudgets()) {
+      if (b['categoryId'] == categoryId) return b;
+    }
+    return null;
+  }
+
+  static Future<void> setBudget(
+    String categoryId,
+    double amount, {
+    String period = 'weekly',
+  }) async {
+    final box = Hive.box(budgetsBox);
+    final existing = getBudgetForCategory(categoryId);
+    final id = existing?['id'] ?? 'budget_${DateTime.now().millisecondsSinceEpoch}';
+    await box.put(id, {
+      'id': id,
+      'categoryId': categoryId,
+      'amount': amount,
+      'period': period,
+      'createdAt': existing?['createdAt'] ?? DateTime.now().toIso8601String(),
+    });
+  }
+
+  static Future<void> deleteBudget(String categoryId) async {
+    final box = Hive.box(budgetsBox);
+    final existing = getBudgetForCategory(categoryId);
+    if (existing != null) await box.delete(existing['id']);
+  }
+
+  // ------------------------------------------------------------------
+  // Weekly savings plan
+  //
+  // Stored on the profile record so it travels with export/import and with the
+  // Google Drive backup without needing another Hive box.
+  // ------------------------------------------------------------------
+
+  static Map<String, dynamic> getWeeklyPlan() {
+    final raw = getProfile()['weeklyPlan'];
+    final plan = raw is Map
+        ? Map<String, dynamic>.from(raw)
+        : <String, dynamic>{};
+    return {
+      'weeklyIncomeTarget': (plan['weeklyIncomeTarget'] as num?)?.toDouble() ?? 0.0,
+      'weeklySpendLimit': (plan['weeklySpendLimit'] as num?)?.toDouble() ?? 0.0,
+      'autoSaveEnabled': plan['autoSaveEnabled'] as bool? ?? false,
+      'autoSaveAmount': (plan['autoSaveAmount'] as num?)?.toDouble() ?? 0.0,
+      'autoSaveGoalId': plan['autoSaveGoalId'] as String?,
+      'weekStartsOn': plan['weekStartsOn'] as int? ?? DateTime.monday,
+    };
+  }
+
+  static Future<void> saveWeeklyPlan(Map<String, dynamic> plan) async {
+    final profile = getProfile();
+    profile['weeklyPlan'] = plan;
+    await updateProfile(profile);
   }
 }
