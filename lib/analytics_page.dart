@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'services/database_service.dart';
 import 'services/app_strings.dart';
+import 'theme/sanity_theme.dart';
 
 class AnalyticsPage extends StatefulWidget {
   const AnalyticsPage({super.key});
@@ -524,38 +525,49 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         aspectRatio: 1,
         child: Stack(
           children: [
-            PieChart(
-              PieChartData(
-                sectionsSpace: 2,
-                centerSpaceRadius: 80,
-                sections: _buildPieSections(),
-                pieTouchData: PieTouchData(
-                  enabled: true,
-                  touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                    setState(() {
+            if (_buildPieSections().isEmpty)
+              const Center(
+                child: Text(
+                  'Belum ada pengeluaran',
+                  style: TextStyle(color: SanityColors.stone, fontSize: 13),
+                ),
+              )
+            else
+              PieChart(
+                PieChartData(
+                  sectionsSpace: 2,
+                  centerSpaceRadius: 80,
+                  sections: _buildPieSections(),
+                  pieTouchData: PieTouchData(
+                    enabled: true,
+                    touchCallback: (FlTouchEvent event, pieTouchResponse) {
                       if (!event.isInterestedForInteractions ||
                           pieTouchResponse == null ||
                           pieTouchResponse.touchedSection == null) {
-                        touchedIndex = -1;
+                        setState(() => touchedIndex = -1);
                         return;
                       }
-                      touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
-                      
-                      // Update selected category (only from categories with transactions)
-                      final sortedCategories = categoryTotals.entries
-                        .where((e) => e.value > 0)
-                        .toList()
-                        ..sort((a, b) => b.value.compareTo(a.value));
-                      
-                      if (touchedIndex >= 0 && touchedIndex < sortedCategories.length) {
-                        selectedCategory = sortedCategories[touchedIndex].key;
-                        selectedCategoryPercentage = totalExpense > 0 ? (sortedCategories[touchedIndex].value / totalExpense) * 100 : 0;
-                      }
-                    });
-                  },
+                      setState(() {
+                        touchedIndex =
+                            pieTouchResponse.touchedSection!.touchedSectionIndex;
+                        final sortedCategories = categoryTotals.entries
+                            .where((e) => e.value > 0)
+                            .toList()
+                          ..sort((a, b) => b.value.compareTo(a.value));
+                        if (touchedIndex >= 0 &&
+                            touchedIndex < sortedCategories.length) {
+                          selectedCategory = sortedCategories[touchedIndex].key;
+                          selectedCategoryPercentage = totalExpense > 0
+                              ? (sortedCategories[touchedIndex].value /
+                                      totalExpense) *
+                                  100
+                              : 0;
+                        }
+                      });
+                    },
+                  ),
                 ),
               ),
-            ),
             Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

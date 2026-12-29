@@ -10,6 +10,15 @@ class DatabaseService {
   static const String goalsBox = 'goals';
   static const String pendingNotifsBox = 'pending_notifs';
   static const String budgetsBox = 'budgets';
+  static const String sharedGoalsBox = 'shared_goals';
+  static const String sharedMembersBox = 'shared_members';
+  static const String sharedEntriesBox = 'shared_entries';
+  static const String aiChatBoxName = 'ai_chat';
+
+  static Future<Box> openAiChatBox() async {
+    if (Hive.isBoxOpen(aiChatBoxName)) return Hive.box(aiChatBoxName);
+    return await Hive.openBox(aiChatBoxName);
+  }
 
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -21,6 +30,10 @@ class DatabaseService {
     await Hive.openBox(goalsBox);
     await Hive.openBox(pendingNotifsBox);
     await Hive.openBox(budgetsBox);
+    await Hive.openBox(sharedGoalsBox);
+    await Hive.openBox(sharedMembersBox);
+    await Hive.openBox(sharedEntriesBox);
+    await Hive.openBox(aiChatBoxName);
     
     // Initialize with default data if empty
     await _initializeDefaultData();

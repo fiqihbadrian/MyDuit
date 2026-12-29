@@ -50,6 +50,13 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="image/*"/>
             </intent-filter>
+            <!-- Balik dari login Google (Supabase OAuth): myduit://login-callback -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="myduit" android:host="login-callback"/>
+            </intent-filter>
         </activity>
         <!-- Reads transaction alerts from the e-wallets the user linked to a wallet.
              Binding is guarded by BIND_NOTIFICATION_LISTENER_SERVICE, a signature

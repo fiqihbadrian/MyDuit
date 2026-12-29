@@ -19,7 +19,8 @@ import 'google_drive_settings_page.dart';
 import 'security_settings_page.dart';
 import 'notif_pending_page.dart';
 import 'services/notification_service.dart';
-import 'dart:io';
+import 'services/shared_sync.dart';
+import 'services/sync_config.dart';
 
 class MorePage extends StatefulWidget {
   const MorePage({super.key});
@@ -33,6 +34,8 @@ class _MorePageState extends State<MorePage> {
   bool _isGoogleDriveConnected = false;
   String? _googleDriveEmail;
   int _pendingCount = 0;
+  bool _googleLinked = false;
+  String _googleEmail = '';
 
   @override
   void initState() {
@@ -40,6 +43,38 @@ class _MorePageState extends State<MorePage> {
     _loadProfile();
     _checkGoogleDriveStatus();
     _loadPendingCount();
+    _googleLinked = SharedSync.isGoogleLinked;
+    _googleEmail = SharedSync.accountEmail;
+    SharedSync.linkedGoogle.addListener(_onSharedAccountChanged);
+    SharedSync.signedIn.addListener(_onSharedAccountChanged);
+    if (SyncConfig.isConfigured) {
+      SharedSync.ensureReady().then((_) {
+        if (mounted) _onSharedAccountChanged();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    SharedSync.linkedGoogle.removeListener(_onSharedAccountChanged);
+    SharedSync.signedIn.removeListener(_onSharedAccountChanged);
+    super.dispose();
+  }
+
+  void _onSharedAccountChanged() {
+    if (!mounted) return;
+    final linked = SharedSync.isGoogleLinked;
+    final was = _googleLinked;
+    setState(() {
+      _googleLinked = linked;
+      _googleEmail = SharedSync.accountEmail;
+    });
+    if (linked && !was) {
+      // Baru selesai dari popup Google — data akun itu sudah ditarik otomatis.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.googleSyncedOk)),
+      );
+    }
   }
 
   void _loadPendingCount() {
@@ -97,6 +132,7 @@ class _MorePageState extends State<MorePage> {
                 MaterialPageRoute(builder: (context) => const SecuritySettingsPage()),
               );
             }),
+            if (SyncConfig.isConfigured) _buildGoogleAccountMenuItem(),
             _buildGoogleDriveMenuItem(),
             
             const SizedBox(height: 24),
@@ -434,6 +470,191 @@ class _MorePageState extends State<MorePage> {
         ),
       ),
     );
+  }
+
+  // ------------------------------------------------- akun Google (opsional)
+
+  Widget _buildGoogleAccountMenuItem() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF212121),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
+        onTap: _handleGoogleAccountTap,
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFAFCBEE).withOpacity(0.2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.alternate_email,
+              color: Color(0xFFAFCBEE), size: 20),
+        ),
+        title: Text(
+          AppStrings.googleAccount,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFFFFFFFF),
+          ),
+        ),
+        subtitle: Text(
+          _googleLinked && _googleEmail.isNotEmpty
+              ? _googleEmail
+              : AppStrings.googleAccountHint,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: Color(0xFFB9B9B9)),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_googleLinked)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF19D600).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  AppStrings.googleConnected,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF19D600),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right, color: Color(0xFF797979), size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleGoogleAccountTap() async {
+    if (_googleLinked) {
+      await _showAccountDialog();
+      return;
+    }
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF212121),
+        title: Text(
+          AppStrings.googleConnectTitle,
+          style: const TextStyle(
+              color: Color(0xFFFFFFFF),
+              fontSize: 17,
+              fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          AppStrings.googleConnectBody,
+          style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(AppStrings.cancel,
+                style: const TextStyle(color: Color(0xFFB9B9B9))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFAFCBEE),
+              foregroundColor: const Color(0xFF0B0B0B),
+            ),
+            child: Text(
+              AppStrings.googleConnectButton,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await SharedSync.connectGoogle();
+      // Popup Google terbuka; hasilnya masuk lewat deep link dan
+      // _onSharedAccountChanged (data langsung ditarik di _remember).
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(e is SharedSyncException
+              ? e.message
+              : AppStrings.googleConnectFailed)));
+    }
+  }
+
+  Future<void> _showAccountDialog() async {
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF212121),
+        title: Text(
+          _googleEmail.isEmpty ? AppStrings.googleAccount : _googleEmail,
+          style: const TextStyle(
+              color: Color(0xFFFFFFFF),
+              fontSize: 15,
+              fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          SharedSync.accountName,
+          style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'out'),
+            child: Text(AppStrings.googleDisconnect,
+                style: const TextStyle(color: Color(0xFFEF4444))),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'cancel'),
+            child: Text(AppStrings.cancel,
+                style: const TextStyle(color: Color(0xFFB9B9B9))),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, 'sync'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFAFCBEE),
+              foregroundColor: const Color(0xFF0B0B0B),
+            ),
+            child: Text(AppStrings.googleSyncNow,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+
+    if (action == 'sync') {
+      try {
+        await SharedSync.ensureReady();
+        await SharedSync.syncOrThrow();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppStrings.googleSyncedOk)),
+          );
+        }
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(e is SharedSyncException
+                ? e.message
+                : AppStrings.sharedSyncFailed)));
+      }
+    } else if (action == 'out') {
+      await SharedSync.disconnectGoogle();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppStrings.googleDisconnected)),
+        );
+      }
+    }
   }
 
   Widget _buildGoogleDriveMenuItem() {

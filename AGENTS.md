@@ -260,6 +260,29 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 
 ---
 
+### Asisten AI (chat dengan persetujuan)
+- `lib/services/ai_config.dart`: baseUrl `https://api.zrouter.dev/v1`, model
+  `deepseek-v4.1-flash`, `apiKey` placeholder di repo. Key asli hanya di lokal +
+  `git update-index --skip-worktree lib/services/ai_config.dart`.
+- `lib/services/ai_service.dart`: kirim konteks user (dompet, kategori, target,
+  anggaran, rencana mingguan, 40 transaksi terakhir) ke `/chat/completions`,
+  parse JSON `{reply, actions:[{tool,args}]}`; toleran bentuk datar
+  `{type: nama_tool, ...}`.
+- `lib/services/ai_actions.dart`: `describe` (teks kartu) + `apply` (lewat
+  `DatabaseService`). Tool: add/update/delete_transaction, add/update/delete_category,
+  add/update/delete_wallet, add/update/delete_goal, set/delete_budget,
+  set_weekly_plan, update_profile.
+- `lib/ai_chat_page.dart`: chat + kartu usulan tombol **Setuju / Tolak**; tidak
+  ada data diubah tanpa persetujuan. Riwayat di Hive box `ai_chat`.
+- FAB `Asisten AI` di `lib/main.dart` (`_openAiChat`) kanan-bawah, di atas
+  bottom nav (FAB y 1922-2069, nav y 2145-2303 di emulator 1080x2400).
+- Tombol bintang "Isi data simulasi" + `lib/services/simulation_seeder.dart`
+  sudah dihapus.
+- Pie chart analytics: guard sections kosong agar sentuhan tidak
+  `StateError: Bad state: No element` (fl_chart).
+- Tabungan bareng: kode undangan sendiri ditolak (client pre-check + SQL
+  `SUDAH_JADI_ANGGOTA`). Terapkan `supabase/schema.sql` di server bila belum.
+
 ## 7. Hal yang belum selesai / catatan
 
 - `flutter pub get` mengeluarkan peringatan **symlink / Developer Mode** di Windows.

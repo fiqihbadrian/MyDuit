@@ -9,6 +9,7 @@ import 'more_page.dart';
 import 'goals_page.dart';
 import 'weekly_page.dart';
 import 'add_transaction_page.dart';
+import 'ai_chat_page.dart';
 import 'services/database_service.dart';
 import 'services/language_service.dart';
 import 'services/app_strings.dart';
@@ -231,9 +232,21 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
     
     return Scaffold(
-      body: currentPage,
+      body: KeyedSubtree(
+        key: ValueKey('$_currentIndex-$_refreshToken'),
+        child: currentPage,
+      ),
       extendBody: true,
       resizeToAvoidBottomInset: false,
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAiChat,
+        tooltip: 'Asisten AI',
+        backgroundColor: SanityColors.primary,
+        foregroundColor: SanityColors.onPrimary,
+        elevation: 4,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.auto_awesome_rounded, size: 22),
+      ),
       bottomNavigationBar: SafeArea(
         child: CustomBottomNavBar(
           currentIndex: _currentIndex,
@@ -241,6 +254,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+
+  Future<void> _openAiChat() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AiChatPage(
+          onDataChanged: () {
+            if (mounted) setState(() => _refreshToken++);
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() => _refreshToken++);
   }
 }
 
@@ -333,7 +359,6 @@ class _HomePageState extends State<HomePage> {
     final weekIncome = w?.income ?? income;
     final weekExpense = w?.expense ?? expense;
     final weekNet = w?.net ?? netIncome;
-    final safeToSpend = w?.freeToSpend ?? weekNet;
     
     return Scaffold(
       appBar: AppBar(
@@ -466,107 +491,6 @@ class _HomePageState extends State<HomePage> {
                       Expanded(child: _buildSummaryItem(AppStrings.expense, weekExpense, const Color(0xFFEF4444), _hideBalance)),
                       Expanded(child: _buildSummaryItem(AppStrings.net, weekNet, const Color(0xFFAFCBEE), _hideBalance)),
                     ],
-                  ),
-                  const SizedBox(height: 16),
-                  // The honest number: what is actually left to use, not what
-                  // came in. Shown last and set apart, because it is the one
-                  // number that decides whether the casing gets bought.
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B0B0B),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: safeToSpend >= 0
-                            ? const Color(0xFF19D600).withOpacity(0.35)
-                            : const Color(0xFFEF4444).withOpacity(0.45),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          safeToSpend >= 0
-                              ? Icons.savings_outlined
-                              : Icons.warning_amber_rounded,
-                          size: 18,
-                          color: safeToSpend >= 0
-                              ? const Color(0xFF19D600)
-                              : const Color(0xFFEF4444),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Aman dipakai minggu ini',
-                                style: TextStyle(
-                                  color: Color(0xFFB9B9B9),
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                              const SizedBox(height: 1),
-                              Text(
-                                _hideBalance
-                                    ? 'Rp ***'
-                                    : 'Rp ${_formatNumber(safeToSpend.abs())}',
-                                style: TextStyle(
-                                  color: safeToSpend >= 0
-                                      ? const Color(0xFFFFFFFF)
-                                      : const Color(0xFFEF4444),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (w != null && w.saved > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF19D600).withOpacity(0.14),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              _hideBalance
-                                  ? 'disisihkan'
-                                  : 'disisihkan Rp ${_formatNumber(w.saved)}',
-                              style: const TextStyle(
-                                color: Color(0xFF19D600),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        if (w != null && w.saved == 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'belum nabung',
-                              style: TextStyle(
-                                color: Color(0xFFEF4444),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
                   ),
                 ],
               ),

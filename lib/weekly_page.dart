@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'services/database_service.dart';
-import 'services/simulation_seeder.dart';
 import 'services/weekly_cycle.dart';
 import 'theme/sanity_theme.dart';
 
@@ -27,7 +26,6 @@ class _WeeklyPageState extends State<WeeklyPage> {
   Map<String, dynamic> plan = const {};
   List<Map<String, dynamic>> budgets = const [];
   Map<String, double> spentByCategory = const {};
-  bool _loading = false;
 
   @override
   void initState() {
@@ -60,7 +58,6 @@ class _WeeklyPageState extends State<WeeklyPage> {
       plan = DatabaseService.getWeeklyPlan();
       budgets = DatabaseService.getBudgets();
       spentByCategory = spent;
-      _loading = false;
     });
   }
 
@@ -74,11 +71,6 @@ class _WeeklyPageState extends State<WeeklyPage> {
         foregroundColor: SanityColors.ink,
         elevation: 0,
         actions: [
-          IconButton(
-            tooltip: 'Isi data simulasi',
-            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
-            onPressed: _loading ? null : _confirmSeed,
-          ),
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
@@ -785,57 +777,6 @@ class _WeeklyPageState extends State<WeeklyPage> {
   }
 
   // ------------------------------------------------------------------
-
-  Future<void> _confirmSeed() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: SanityColors.surfaceCard,
-        title: Text('Isi data simulasi?', style: SanityType.bodyMd()),
-        content: Text(
-          'Akan menghapus transaksi, target, anggaran, dan wallet yang ada, '
-          'lalu mengisi 8 minggu contoh:\n\n'
-          '• Rp 150.000 ke rekening + Rp 150.000 tunai tiap minggu\n'
-          '• Habis untuk makan, jajan, transport, pulsa\n'
-          '• Rp 25.000 disisihkan untuk casing HP\n\n'
-          'Data asli akan hilang. Lanjutkan?',
-          style: SanityType.bodySm().copyWith(
-            color: SanityColors.body,
-            height: 1.5,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('Batal', style: SanityType.bodySm()),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(
-              'Isi simulasi',
-              style: SanityType.bodySm().copyWith(
-                color: SanityColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-
-    setState(() => _loading = true);
-    await SimulationSeeder.seed();
-    if (!mounted) return;
-    _load();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Data simulasi 8 minggu sudah diisi'),
-        backgroundColor: SanityColors.success,
-      ),
-    );
-  }
 
   String _rp(double v) => v
       .abs()

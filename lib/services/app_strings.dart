@@ -186,7 +186,82 @@ class AppStrings {
   static String get oct => _get('Oct', 'Okt');
   static String get nov => _get('Nov', 'Nov');
   static String get dec => _get('Dec', 'Des');
-  
+
+  // Tabungan Bareng (shared savings)
+  static String get sharedSavings => _get('Shared savings', 'Tabungan Bareng');
+  static String get sharedCreate => _get('Create', 'Bikin bareng');
+  static String get sharedJoin => _get('Join code', 'Gabung kode');
+  static String get sharedCreateTitle => _get('Create shared goal', 'Bikin tabungan bareng');
+  static String get sharedJoinTitle => _get('Join shared goal', 'Gabung tabungan bareng');
+  static String get sharedJoinHint =>
+      _get('Type the 8-character code your partner sent you.',
+          'Masukkan kode 8 karakter yang dikirim pasanganmu.');
+  static String get sharedGoalName => _get('Goal name', 'Nama target');
+  static String get sharedGoalNameHint => _get('e.g. Wedding fund', 'mis. Dana Nikah');
+  static String get sharedTarget => _get('Target amount (Rp)', 'Target dana (Rp)');
+  static String get sharedYourName => _get('Your name', 'Nama kamu');
+  static String get sharedYourNameHint => _get('Shown to your partner', 'Tampil ke pasangan');
+  static String get sharedInviteCode => _get('Invite code', 'Kode undangan');
+  static String get sharedCreateButton => _get('Create', 'Bikin');
+  static String get sharedJoinButton => _get('Join', 'Gabung');
+  static String get sharedJoinSelf => _get(
+      'That is your own invite code - you are already in this goal.',
+      'Itu kode kamu sendiri - kamu sudah ada di target ini.');
+  static String get sharedCodeEmpty => _get('Code is too short.', 'Kode belum benar.');
+  static String get sharedNameEmpty => _get('Name can not be empty.', 'Nama kamu belum diisi.');
+  static String get sharedGoalNameEmpty =>
+      _get('Goal name can not be empty.', 'Nama target belum diisi.');
+  static String get sharedTargetEmpty =>
+      _get('Target must be more than 0.', 'Target harus lebih dari 0.');
+  static String get sharedSyncFailed =>
+      _get('Could not sync. Try again.', 'Gagal sinkron. Coba lagi.');
+  static String get sharedSynced => _get('Synced', 'Sudah sinkron');
+  static String get sharedSyncNow => _get('Sync now', 'Sinkronkan');
+  static String get sharedDeposit => _get('Deposit', 'Setor');
+  static String get sharedWithdraw => _get('Withdraw', 'Tarik');
+  static String get sharedHistory => _get('History', 'Riwayat');
+  static String get sharedNoEntries =>
+      _get('No activity yet. Add your first deposit.',
+          'Belum ada kejadian. Setor pertama kali.');
+  static String get sharedWhoContributed => _get('Who saved what', 'Siapa nyumbang berapa');
+  static String get sharedYou => _get('You', 'Kamu');
+  static String get sharedCopyCode => _get('Copy', 'Salin');
+  static String get sharedCodeCopied => _get('Code copied', 'Kode disalin');
+  static String get sharedPending => _get('not sent yet', 'belum terkirim');
+  static String get sharedEmptyHint => _get('Watch a goal together, both sides see the same total.',
+      'Pantau target berdua — dua HP lihat angka terima yang sama.');
+
+  // Akun Google (opsional, di halaman Profil)
+  static String get googleAccount => _get('Google account', 'Akun Google');
+  static String get googleAccountHint => _get('Optional — shared savings follow your Google account.',
+      'Opsional — tabungan bareng ikut akun Google kamu.');
+  static String get googleConnected => _get('Connected', 'Terhubung');
+  static String get googleConnectFailed =>
+      _get('Could not connect Google. Try again.', 'Gagal menghubungkan Google. Coba lagi.');
+  static String get googleConnectTitle => _get('Connect Google account', 'Hubungkan akun Google');
+  static String get googleConnectBody =>
+      _get('Signing in with Google keeps your shared savings synced with that account.',
+          'Masuk dengan Google bikin tabungan bareng ikut akun itu — bisa dibuka dari HP lain.');
+  static String get googleConnectButton => _get('Connect', 'Hubungkan');
+  static String get googleSyncNow => _get('Sync now', 'Sinkronkan sekarang');
+  static String get googleDisconnect => _get('Disconnect', 'Putuskan');
+  static String get googleSyncedOk => _get('Synced with your Google account', 'Sudah sinkron dengan akun Google');
+  static String get googleDisconnected => _get('Google disconnected', 'Akun Google diputuskan');
+  static String get googleNotConfigured => _get('Server is not set up yet.', 'Server belum diatur.');
+
+  static String sharedMemberCount(int n) =>
+      _get(n == 1 ? '1 person' : '$n people', '$n orang');
+  static String sharedOfTarget(String amount) =>
+      _get('of Rp $amount', 'dari Rp $amount');
+  static String sharedRemaining(String amount) =>
+      _get('Rp $amount to go', 'sisa Rp $amount');
+  static String sharedContribution(String amount, String pct) =>
+      _get('deposited Rp $amount · $pct%', 'setor Rp $amount · $pct%');
+  static String sharedWithdrawal(String amount) =>
+      _get('withdrew Rp $amount', 'tarik Rp $amount');
+  static String sharedEntryWho(String who, String kind) =>
+      _get('$who · $kind', '$who · $kind');
+
   // Helper method
   static String _get(String en, String id) {
     return LanguageService.isEnglish ? en : id;
