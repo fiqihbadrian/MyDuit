@@ -262,8 +262,10 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 
 ### Asisten AI (chat dengan persetujuan)
 - `lib/services/ai_config.dart`: baseUrl `https://api.zrouter.dev/v1`, model
-  `deepseek-v4.1-flash`, `apiKey` placeholder di repo. Key asli hanya di lokal +
-  `git update-index --skip-worktree lib/services/ai_config.dart`.
+  `deepseek-v4.1-flash`. Key asli **tidak pernah** di source: taruh di
+  `ai_key.json` (gitignored, `{"AI_KEY":"..."}`), dibaca lewat
+  `--dart-define-from-file=ai_key.json` (dev.py otomatis; build rilis juga pakai
+  flag itu).
 - `lib/services/ai_service.dart`: kirim konteks user (dompet, kategori, target,
   anggaran, rencana mingguan, 40 transaksi terakhir) ke `/chat/completions`,
   parse JSON `{reply, actions:[{tool,args}]}`; toleran bentuk datar

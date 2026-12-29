@@ -29,8 +29,12 @@ log = []
 ready = threading.Event()
 editing = threading.Event()   # set saat kita sendiri menyentuh file
 
+run_args = [FLUTTER, "run", "-d", "emulator-5554", "--debug", "--no-pub"]
+if os.path.exists(os.path.join(PROJ, "ai_key.json")):
+    run_args.append("--dart-define-from-file=ai_key.json")
+
 proc = subprocess.Popen(
-    [FLUTTER, "run", "-d", "emulator-5554", "--debug", "--no-pub"],
+    run_args,
     cwd=PROJ, env=env,
     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     text=True, bufsize=1, errors="replace",
