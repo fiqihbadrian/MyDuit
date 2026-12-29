@@ -81,7 +81,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
+        backgroundColor: const Color(0xFF1C1C1E),
         title: const Text('Disconnect Google Drive?'),
         content: const Text('You will no longer receive automatic backups.'),
         actions: [
@@ -156,7 +156,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
+        backgroundColor: const Color(0xFF1C1C1E),
         title: const Text('Restore from Google Drive?'),
         content: const Text('This will replace all current data with the backup. This action cannot be undone.'),
         actions: [
@@ -206,9 +206,9 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B0B0B),
+        backgroundColor: const Color(0xFF000000),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: const Color(0xFFFFFFFF)),
@@ -230,15 +230,15 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF212121),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFF1C1C1E),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       children: [
                         Icon(
                           _isSignedIn ? Icons.cloud_done : Icons.cloud_off,
                           size: 64,
-                          color: _isSignedIn ? const Color(0xFF19D600) : const Color(0xFFB9B9B9),
+                          color: _isSignedIn ? const Color(0xFF19D600) : const Color(0xFFA1A1A6),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -246,7 +246,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: _isSignedIn ? const Color(0xFF19D600) : const Color(0xFFB9B9B9),
+                            color: _isSignedIn ? const Color(0xFF19D600) : const Color(0xFFA1A1A6),
                           ),
                         ),
                         if (_userEmail != null) ...[
@@ -255,7 +255,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                             _userEmail!,
                             style: TextStyle(
                               fontSize: 14,
-                              color: const Color(0xFFB9B9B9),
+                              color: const Color(0xFFA1A1A6),
                             ),
                           ),
                         ],
@@ -269,7 +269,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                               label: const Text('Connect to Google Drive'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFAFCBEE),
-                                foregroundColor: const Color(0xFF0B0B0B),
+                                foregroundColor: const Color(0xFF000000),
                                 padding: const EdgeInsets.symmetric(vertical: 16)),
                             ),
                           )
@@ -297,12 +297,12 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF212121),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFF1C1C1E),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.access_time, color: const Color(0xFFB9B9B9)),
+                          Icon(Icons.access_time, color: const Color(0xFFA1A1A6)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -312,7 +312,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                                   'Last Backup',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: const Color(0xFFB9B9B9),
+                                    color: const Color(0xFFA1A1A6),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -343,11 +343,11 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                         icon: const Icon(Icons.backup),
                         label: const Text('Backup Now'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF212121),
+                          backgroundColor: const Color(0xFF1C1C1E),
                           foregroundColor: const Color(0xFFAFCBEE),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             side: const BorderSide(color: Color(0xFFAFCBEE)),
                           )),
                       ),
@@ -363,11 +363,11 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                         icon: const Icon(Icons.restore),
                         label: const Text('Restore from Backup'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF212121),
+                          backgroundColor: const Color(0xFF1C1C1E),
                           foregroundColor: const Color(0xFF19D600),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             side: const BorderSide(color: Color(0xFF19D600)),
                           )),
                       ),
@@ -380,7 +380,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: const Color(0xFFAFCBEE).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: const Color(0xFFAFCBEE).withOpacity(0.3),
                         ),
@@ -399,7 +399,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                               'Your data is automatically backed up to Google Drive after every transaction. You can manually backup or restore anytime.',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: const Color(0xFFB9B9B9),
+                                color: const Color(0xFFA1A1A6),
                                 height: 1.5,
                               ),
                             ),

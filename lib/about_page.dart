@@ -7,9 +7,9 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B0B0B),
+        backgroundColor: const Color(0xFF000000),
         elevation: 0,
         title: const Text('Tentang MyUang'),
         leading: IconButton(
@@ -27,7 +27,7 @@ class AboutPage extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
+                color: const Color(0xFF1C1C1E),
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: const [
                   BoxShadow(
@@ -62,7 +62,7 @@ class AboutPage extends StatelessWidget {
               'Aplikasi Manajemen Keuangan Pribadi',
               style: TextStyle(
                 fontSize: 16,
-                color: const Color(0xFFB9B9B9),
+                color: const Color(0xFFA1A1A6),
               ),
               textAlign: TextAlign.center,
             ),
@@ -70,8 +70,8 @@ class AboutPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: const Text(
                 'Versi 1.0.3',
@@ -126,8 +126,8 @@ class AboutPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
               ),
               child: Column(
@@ -136,7 +136,7 @@ class AboutPage extends StatelessWidget {
                     'Dikembangkan oleh',
                     style: TextStyle(
                       fontSize: 14,
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -162,7 +162,7 @@ class AboutPage extends StatelessWidget {
                     'Full-stack Developer | Mobile App Developer',
                     style: TextStyle(
                       fontSize: 12,
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -176,7 +176,7 @@ class AboutPage extends StatelessWidget {
               '© 2026 MyUang. All rights reserved.',
               style: TextStyle(
                 fontSize: 12,
-                color: const Color(0xFF797979),
+                color: const Color(0xFF8E8E93),
               ),
             ),
             
@@ -192,8 +192,8 @@ class AboutPage extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +217,7 @@ class AboutPage extends StatelessWidget {
             content,
             style: TextStyle(
               fontSize: 14,
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               height: 1.6,
             ),
           ),

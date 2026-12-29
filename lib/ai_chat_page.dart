@@ -267,13 +267,13 @@ class _AiChatPageState extends State<AiChatPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
               onTap: () => _send(s),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
                   color: SanityColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: SanityColors.dividerDark),
                 ),
                 child: Text(
@@ -476,7 +476,7 @@ class _AiChatPageState extends State<AiChatPage> {
                       foregroundColor: SanityColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text('Setuju',
@@ -492,7 +492,7 @@ class _AiChatPageState extends State<AiChatPage> {
                       side: const BorderSide(color: SanityColors.dividerDark),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text('Tolak', style: TextStyle(fontSize: 13)),

@@ -14,7 +14,7 @@ backup Google Drive, PIN lock, notifikasi, multi-bahasa).
 
 - Nama paket: `my_duit`
 - `applicationId`: `dev.fiqihbadrian.myuang` (namespace: `com.example.my_duit`)
-- Versi: `1.0.10+10`
+- Versi: `1.0.11+11`
 - Dart SDK constraint: `^3.10.4`
 - Repo: `https://github.com/fiqihbadrian/MyDuit` (branch `main`)
   (sebelumnya bernama `MyUang`, sudah di-rename di GitHub)
@@ -154,7 +154,7 @@ Selesai upload, **verifikasi** `size` + `digest` cocok lalu `curl -sL` URL
 `starter` = rusak, hapus lewat
 `DELETE /repos/.../releases/assets/<id>` (bukan `/releases/<id>/assets/<id>`).
 
-Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`.
+Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`, `v1.0.11`.
 
 > **PENTING — keystore release hilang.** `android/key.properties` + file `.jks`
 > tidak ada di mesin ini dan tidak pernah ter-commit (gitignored). Akibatnya

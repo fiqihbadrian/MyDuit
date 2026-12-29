@@ -15,7 +15,7 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: Text(AppStrings.language, style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -45,7 +45,7 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
                 child: Text(
                   AppStrings.save,
                   style: const TextStyle(
-                    color: const Color(0xFF0B0B0B),
+                    color: const Color(0xFF000000),
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
@@ -67,8 +67,8 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? const Color(0xFFAFCBEE) : Colors.transparent,
             width: 2,

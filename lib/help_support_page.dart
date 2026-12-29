@@ -6,9 +6,9 @@ class HelpSupportPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B0B0B),
+        backgroundColor: const Color(0xFF000000),
         elevation: 0,
         title: const Text('Bantuan & Dukungan'),
         leading: IconButton(
@@ -32,7 +32,7 @@ class HelpSupportPage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Pertanyaan yang Sering Diajukan (FAQ)',
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
             ),
             const SizedBox(height: 32),
             
@@ -149,8 +149,8 @@ class HelpSupportPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
               ),
               child: Column(
@@ -167,7 +167,7 @@ class HelpSupportPage extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     'Hubungi kami untuk dukungan lebih lanjut',
-                    style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                    style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
@@ -197,8 +197,8 @@ class HelpSupportPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Theme(
         data: ThemeData.dark(),
@@ -218,7 +218,7 @@ class HelpSupportPage extends StatelessWidget {
               answer,
               style: TextStyle(
                 fontSize: 14,
-                color: const Color(0xFFB9B9B9),
+                color: const Color(0xFFA1A1A6),
                 height: 1.6,
               ),
             ),
@@ -232,8 +232,8 @@ class HelpSupportPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0B0B0B),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF000000),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -246,7 +246,7 @@ class HelpSupportPage extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 12,
-                  color: const Color(0xFFB9B9B9),
+                  color: const Color(0xFFA1A1A6),
                 ),
               ),
               Text(

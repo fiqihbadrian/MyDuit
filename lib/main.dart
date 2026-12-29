@@ -188,7 +188,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_isCheckingPin) {
       return const Scaffold(
-        backgroundColor: Color(0xFF0B0B0B),
+        backgroundColor: Color(0xFF000000),
         body: Center(
           child: CircularProgressIndicator(color: Color(0xFFAFCBEE)),
         ),
@@ -197,7 +197,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
     if (!_isUnlocked) {
       return const Scaffold(
-        backgroundColor: Color(0xFF0B0B0B),
+        backgroundColor: Color(0xFF000000),
         body: Center(
           child: Text(
             'Aplikasi terkunci',
@@ -236,7 +236,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         key: ValueKey('$_currentIndex-$_refreshToken'),
         child: currentPage,
       ),
-      extendBody: true,
       resizeToAvoidBottomInset: false,
       floatingActionButton: FloatingActionButton(
         onPressed: _openAiChat,
@@ -369,8 +368,13 @@ class _HomePageState extends State<HomePage> {
                 style: const TextStyle(color: const Color(0xFFFFFFFF)),
                 decoration: InputDecoration(
                   hintText: AppStrings.searchTransactions,
-                  hintStyle: TextStyle(color: const Color(0xFFB9B9B9)),
+                  hintStyle: const TextStyle(color: Color(0xFF8E8E93)),
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                 ),
                 onChanged: (value) => setState(() {}),
               )
@@ -434,8 +438,8 @@ class _HomePageState extends State<HomePage> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,12 +449,12 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Text(
                         AppStrings.totalBalance,
-                        style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                        style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                       ),
                       IconButton(
                         icon: Icon(
                           _hideBalance ? Icons.visibility_off : Icons.visibility,
-                          color: const Color(0xFFB9B9B9),
+                          color: const Color(0xFFA1A1A6),
                           size: 20,
                         ),
                         onPressed: () {
@@ -482,7 +486,7 @@ class _HomePageState extends State<HomePage> {
                   // on a number that no longer describes anything.
                   Text(
                     AppStrings.thisWeek,
-                    style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 12),
+                    style: const TextStyle(color: Color(0xFFA1A1A6), fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -533,16 +537,16 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFAFCBEE),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.add, color: const Color(0xFF0B0B0B), size: 18),
+                        Icon(Icons.add, color: const Color(0xFF000000), size: 18),
                         SizedBox(width: 4),
                         Text(
                           'Tambah',
                           style: TextStyle(
-                            color: const Color(0xFF0B0B0B),
+                            color: const Color(0xFF000000),
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),
@@ -564,16 +568,16 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.receipt_long_outlined, size: 64, color: const Color(0xFF797979)),
+                        Icon(Icons.receipt_long_outlined, size: 64, color: const Color(0xFF8E8E93)),
                         const SizedBox(height: 16),
-                        Text(AppStrings.noTransactions, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 16)),
+                        Text(AppStrings.noTransactions, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 16)),
                         const SizedBox(height: 8),
-                        Text(AppStrings.tapPlusToAdd, style: TextStyle(color: const Color(0xFF797979), fontSize: 14)),
+                        Text(AppStrings.tapPlusToAdd, style: TextStyle(color: const Color(0xFF8E8E93), fontSize: 14)),
                       ],
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 100),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
                     itemCount: _getGroupedTransactions().length,
                     itemBuilder: (context, index) {
                       final group = _getGroupedTransactions()[index];
@@ -601,7 +605,7 @@ class _HomePageState extends State<HomePage> {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 12),
+          style: const TextStyle(color: Color(0xFFA1A1A6), fontSize: 12),
         ),
         const SizedBox(height: 4),
         // Figures grow without limit — "Rp 1.500.000" is ten times the width of
@@ -666,7 +670,7 @@ class _HomePageState extends State<HomePage> {
           Text(
             date,
             style: TextStyle(
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -724,15 +728,15 @@ class _HomePageState extends State<HomePage> {
       onTap: () => _showTransactionDetailDialog(tx),
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
                 color: Color(category['color']).withOpacity(0.2),
                 shape: BoxShape.circle,
@@ -740,7 +744,7 @@ class _HomePageState extends State<HomePage> {
               child: Icon(
                 IconData(category['icon'], fontFamily: 'MaterialIcons'),
                 color: Color(category['color']),
-                size: 24,
+                size: 20,
               ),
             ),
             const SizedBox(width: 12),
@@ -750,22 +754,35 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Text(
                     (tx['description'] ?? '').isEmpty ? category['name'] : tx['description'],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     category['name'],
-                    style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFFA1A1A6), fontSize: 12),
                   ),
                 ],
               ),
             ),
-            Text(
-              '${isPositive ? '+' : '-'} Rp ${_formatNumber(tx['amount'])}',
-              style: TextStyle(
-                color: isPositive ? const Color(0xFF19D600) : const Color(0xFFEF4444),
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${isPositive ? '+' : '-'} Rp ${_formatNumber(tx['amount'])}',
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: isPositive ? const Color(0xFF19D600) : const Color(0xFFEF4444),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
               ),
             ),
           ],
@@ -781,13 +798,13 @@ class _HomePageState extends State<HomePage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? const Color(0xFF0B0B0B) : const Color(0xFFB9B9B9),
+            color: isSelected ? const Color(0xFF000000) : const Color(0xFFA1A1A6),
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -830,8 +847,8 @@ class _HomePageState extends State<HomePage> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -862,7 +879,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         Text(
                           typeLabel,
-                          style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                          style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                         ),
                       ],
                     ),
@@ -882,9 +899,9 @@ class _HomePageState extends State<HomePage> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: const Color(0xFFB9B9B9)),
+                        side: BorderSide(color: const Color(0xFFA1A1A6)),
                         padding: const EdgeInsets.symmetric(vertical: 14)),
-                      child: Text(AppStrings.close, style: TextStyle(color: const Color(0xFFB9B9B9))),
+                      child: Text(AppStrings.close, style: TextStyle(color: const Color(0xFFA1A1A6))),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -897,7 +914,7 @@ class _HomePageState extends State<HomePage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFAFCBEE),
                         padding: const EdgeInsets.symmetric(vertical: 14)),
-                      child: Text(AppStrings.edit, style: const TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold)),
+                      child: Text(AppStrings.edit, style: const TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -931,7 +948,7 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14)),
+          Text(label, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14)),
           const SizedBox(width: 16),
           // The value takes the leftover width instead of its intrinsic one.
           // Two unbounded Texts in a spaceBetween Row have nothing to give up
@@ -965,14 +982,14 @@ class _HomePageState extends State<HomePage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Transaksi?'),
         content: const Text('Transaksi yang dihapus tidak dapat dikembalikan.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -1047,7 +1064,7 @@ class ShareResultSheet extends StatelessWidget {
               height: 4,
               decoration: BoxDecoration(
                 color: SanityColors.dividerDark,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),

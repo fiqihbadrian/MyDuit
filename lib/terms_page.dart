@@ -6,9 +6,9 @@ class TermsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B0B0B),
+        backgroundColor: const Color(0xFF000000),
         elevation: 0,
         title: const Text('Syarat dan Ketentuan'),
         leading: IconButton(
@@ -32,7 +32,7 @@ class TermsPage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Terakhir diperbarui: 14 Juni 2026',
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12),
             ),
             const SizedBox(height: 24),
             
@@ -135,7 +135,7 @@ class TermsPage extends StatelessWidget {
             Center(
               child: Text(
                 '© 2026 MyUang by Fiqih Badrian',
-                style: TextStyle(color: const Color(0xFF797979), fontSize: 12),
+                style: TextStyle(color: const Color(0xFF8E8E93), fontSize: 12),
               ),
             ),
             const SizedBox(height: 100),
@@ -164,7 +164,7 @@ class TermsPage extends StatelessWidget {
             content,
             style: TextStyle(
               fontSize: 14,
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               height: 1.6,
             ),
           ),

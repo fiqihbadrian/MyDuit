@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'services/app_strings.dart';
 import 'add_transaction_page.dart';
-import 'services/app_strings.dart';
 import 'services/database_service.dart';
-import 'services/app_strings.dart';
 import 'edit_wallet_page.dart';
-import 'services/app_strings.dart';
 
 class WalletDetailPage extends StatefulWidget {
   final String walletName;
@@ -91,7 +88,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       body: Column(
         children: [
           // Colored Header
@@ -184,7 +181,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: currentColor.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(currentIcon, color: currentColor, size: 40),
           ),
@@ -202,7 +199,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
             _getWalletType(),
             style: TextStyle(
               fontSize: 16,
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -258,7 +255,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF212121),
+              color: const Color(0xFF1C1C1E),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 28),
@@ -273,7 +270,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
               maxLines: 1,
               style: const TextStyle(
                 fontSize: 12,
-                color: Color(0xFFB9B9B9),
+                color: Color(0xFFA1A1A6),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -310,15 +307,15 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFAFCBEE).withOpacity(0.2) : Colors.transparent,
           border: Border.all(
-            color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFF353535),
+            color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFF38383A),
             width: 1,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFFB9B9B9),
+            color: isSelected ? const Color(0xFFAFCBEE) : const Color(0xFFA1A1A6),
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -335,9 +332,9 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.receipt_long_outlined, size: 64, color: const Color(0xFF797979)),
+            Icon(Icons.receipt_long_outlined, size: 64, color: const Color(0xFF8E8E93)),
             const SizedBox(height: 16),
-            Text(AppStrings.noTransactionsYet, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 16)),
+            Text(AppStrings.noTransactionsYet, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 16)),
           ],
         ),
       );
@@ -370,7 +367,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
           Text(
             date,
             style: TextStyle(
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -390,7 +387,6 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
 
   Widget _buildTransactionItem(Map<String, dynamic> t) {
     // Determine if this is income or expense for THIS wallet
-    bool isPositive = false;
     String displaySign = '-';
     Color displayColor = const Color(0xFFEF4444);
     
@@ -403,34 +399,28 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
     final currentWalletId = currentWallet.isNotEmpty ? currentWallet['id'] : '';
     
     if (t['type'] == 'income') {
-      isPositive = true;
       displaySign = '+';
       displayColor = const Color(0xFF19D600);
     } else if (t['type'] == 'expense') {
-      isPositive = false;
       displaySign = '-';
       displayColor = const Color(0xFFEF4444);
     } else if (t['type'] == 'transfer') {
       // Check if this wallet is the source or destination
       if (t['walletId'] == currentWalletId) {
         // This is the source wallet - money going out
-        isPositive = false;
         displaySign = '-';
         displayColor = const Color(0xFFEF4444);
       } else if (t['destinationWalletId'] == currentWalletId) {
         // This is the destination wallet - money coming in
-        isPositive = true;
         displaySign = '+';
         displayColor = const Color(0xFF19D600);
       }
     } else if (t['type'] == 'goal_deposit') {
       // Money going to goal from this wallet
-      isPositive = false;
       displaySign = '-';
       displayColor = const Color(0xFFEF4444);
     } else if (t['type'] == 'goal_withdraw') {
       // Money coming from goal to this wallet
-      isPositive = true;
       displaySign = '+';
       displayColor = const Color(0xFF19D600);
     }
@@ -524,7 +514,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFFB9B9B9),
+                      color: Color(0xFFA1A1A6),
                       fontSize: 12,
                     ),
                   ),
@@ -594,8 +584,8 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(AppStrings.transactionDetails),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -613,7 +603,7 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.close, style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text(AppStrings.close, style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () {
@@ -654,10 +644,10 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
             width: 80,
             child: Text(
               label,
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
             ),
           ),
-          const Text(': ', style: TextStyle(color: const Color(0xFFB9B9B9))),
+          const Text(': ', style: TextStyle(color: const Color(0xFFA1A1A6))),
           Expanded(
             child: Text(
               value,
@@ -673,14 +663,14 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(AppStrings.deleteTransaction),
         content: const Text('Apakah kamu yakin ingin menghapus transaksi ini?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () async {

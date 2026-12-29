@@ -69,7 +69,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     0xFF795548, 0xFF5D4037, 0xFF3E2723, 0xFF8D6E63, 0xFFA1887F,
     
     // Greys
-    0xFF9E9E9E, 0xFF757575, 0xFF616161, 0xFF424242, 0xFF212121,
+    0xFF9E9E9E, 0xFF757575, 0xFF616161, 0xFF424242, 0xFF1C1C1E,
     0xFFBDBDBD, 0xFFE0E0E0, 0xFF78909C, 0xFF546E7A,
     
     // Blue Greys
@@ -79,8 +79,8 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF212121),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: const Color(0xFF1C1C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         padding: const EdgeInsets.all(16),
         constraints: const BoxConstraints(maxHeight: 500),
@@ -100,12 +100,12 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: const Color(0xFFB9B9B9)),
+                  icon: const Icon(Icons.close, color: const Color(0xFFA1A1A6)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const Divider(color: const Color(0xFFB9B9B9)),
+            const Divider(color: const Color(0xFFA1A1A6)),
             const SizedBox(height: 8),
             
             // Preview
@@ -115,7 +115,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                 height: 80,
                 decoration: BoxDecoration(
                   color: Color(selectedColor!),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0x3DFFFFFF), width: 2),
                 ),
               ),
@@ -129,10 +129,10 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: _showCustom ? const Color(0xFF353535) : const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
+                  color: _showCustom ? const Color(0xFF38383A) : const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: _showCustom ? const Color(0xFFAFCBEE) : const Color(0xFF353535),
+                    color: _showCustom ? const Color(0xFFAFCBEE) : const Color(0xFF38383A),
                   ),
                 ),
                 child: Row(
@@ -147,7 +147,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     Icon(
                       _showCustom ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                       size: 20,
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                     ),
                   ],
                 ),
@@ -158,8 +158,8 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -184,7 +184,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     // Brightness slider
                     Row(
                       children: [
-                        const Icon(Icons.brightness_6_outlined, size: 16, color: const Color(0xFFB9B9B9)),
+                        const Icon(Icons.brightness_6_outlined, size: 16, color: const Color(0xFFA1A1A6)),
                         Expanded(
                           child: Slider(
                             value: _val,
@@ -224,7 +224,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: Color(color),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected 
                               ? const Color(0xFFFFFFFF)
@@ -255,10 +255,10 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     onPressed: () => Navigator.pop(context),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor: const Color(0xFF212121)),
+                      backgroundColor: const Color(0xFF1C1C1E)),
                     child: Text(
                       'Batal',
-                      style: TextStyle(color: const Color(0xFFB9B9B9)),
+                      style: TextStyle(color: const Color(0xFFA1A1A6)),
                     ),
                   ),
                 ),
@@ -274,7 +274,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     child: const Text(
                       'Pilih',
                       style: TextStyle(
-                        color: const Color(0xFF0B0B0B),
+                        color: const Color(0xFF000000),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -42,7 +42,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: const Text('Security', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -55,8 +55,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF212121),
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFF1C1C1E),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +67,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: const Color(0xFFAFCBEE).withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Icon(
                               Icons.lock,
@@ -94,7 +94,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                                       ? 'PIN aktif - Aplikasi terlindungi'
                                       : 'Lindungi aplikasi dengan PIN',
                                   style: TextStyle(
-                                    color: const Color(0xFFB9B9B9),
+                                    color: const Color(0xFFA1A1A6),
                                     fontSize: 13,
                                   ),
                                 ),
@@ -110,7 +110,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                       ),
                       if (isPinEnabled) ...[
                         const SizedBox(height: 16),
-                        const Divider(color: const Color(0xFFB9B9B9)),
+                        const Divider(color: const Color(0xFFA1A1A6)),
                         const SizedBox(height: 16),
                         
                         // Security Question Info
@@ -119,7 +119,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: const Color(0xFF19D600).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: const Color(0xFF19D600).withOpacity(0.3),
                               ),
@@ -147,7 +147,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                                       Text(
                                         securityQuestion!,
                                         style: TextStyle(
-                                          color: const Color(0xFFB9B9B9),
+                                          color: const Color(0xFFA1A1A6),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -164,11 +164,11 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: _changePin,
-                            icon: const Icon(Icons.edit, color: const Color(0xFF0B0B0B)),
+                            icon: const Icon(Icons.edit, color: const Color(0xFF000000)),
                             label: const Text(
                               'Ubah PIN',
                               style: TextStyle(
-                                color: const Color(0xFF0B0B0B),
+                                color: const Color(0xFF000000),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -189,7 +189,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFAFCBEE).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: const Color(0xFFAFCBEE).withOpacity(0.3),
                     ),
@@ -205,7 +205,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                         child: Text(
                           'PIN dan pertanyaan keamanan akan diminta setiap kali membuka aplikasi. Pertanyaan keamanan digunakan jika lupa PIN.',
                           style: TextStyle(
-                            color: const Color(0xFFB9B9B9),
+                            color: const Color(0xFFA1A1A6),
                             fontSize: 13,
                           ),
                         ),
@@ -305,8 +305,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
           if (isSettingSecurityQuestion) {
             // Security Question Setup Screen
             return AlertDialog(
-              backgroundColor: const Color(0xFF212121),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              backgroundColor: const Color(0xFF1C1C1E),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               title: const Text(
                 'Pertanyaan Keamanan',
                 style: TextStyle(color: const Color(0xFFFFFFFF)),
@@ -318,7 +318,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                   children: [
                     Text(
                       'Pilih pertanyaan yang mudah kamu ingat',
-                      style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
@@ -349,7 +349,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+                  child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
                 ),
                 TextButton(
                   onPressed: () {
@@ -369,8 +369,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
           
           // PIN Setup Screen
           return AlertDialog(
-            backgroundColor: const Color(0xFF212121),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            backgroundColor: const Color(0xFF1C1C1E),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Text(
               isConfirming ? 'Konfirmasi PIN' : 'Buat PIN',
               style: const TextStyle(color: const Color(0xFFFFFFFF)),
@@ -382,7 +382,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                   isConfirming
                       ? 'Masukkan PIN lagi untuk konfirmasi'
                       : 'Masukkan 4 digit PIN',
-                  style: TextStyle(color: const Color(0xFFB9B9B9)),
+                  style: TextStyle(color: const Color(0xFFA1A1A6)),
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -397,7 +397,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                         shape: BoxShape.circle,
                         color: (isConfirming ? confirmPin.length : pin.length) > index
                             ? const Color(0xFFAFCBEE)
-                            : const Color(0xFF353535),
+                            : const Color(0xFF38383A),
                       ),
                     ),
                   ),
@@ -497,7 +497,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+                child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
               ),
             ],
           );
@@ -516,8 +516,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isConfirming ? 'Konfirmasi PIN' : (isChange ? 'PIN Baru' : 'Buat PIN'),
             style: const TextStyle(color: const Color(0xFFFFFFFF)),
@@ -529,7 +529,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                 isConfirming
                     ? 'Masukkan PIN lagi untuk konfirmasi'
                     : 'Masukkan 4 digit PIN',
-                style: TextStyle(color: const Color(0xFFB9B9B9)),
+                style: TextStyle(color: const Color(0xFFA1A1A6)),
               ),
               const SizedBox(height: 24),
               Row(
@@ -544,7 +544,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                       shape: BoxShape.circle,
                       color: (isConfirming ? confirmPin.length : pin.length) > index
                           ? const Color(0xFFAFCBEE)
-                          : const Color(0xFF353535),
+                          : const Color(0xFF38383A),
                     ),
                   ),
                 ),
@@ -643,7 +643,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
           ],
         ),
@@ -659,15 +659,15 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text('Verifikasi PIN', style: TextStyle(color: const Color(0xFFFFFFFF))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Masukkan PIN kamu',
-                style: TextStyle(color: const Color(0xFFB9B9B9)),
+                style: TextStyle(color: const Color(0xFFA1A1A6)),
               ),
               const SizedBox(height: 24),
               Row(
@@ -682,7 +682,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
                       shape: BoxShape.circle,
                       color: enteredPin.length > index
                           ? const Color(0xFFAFCBEE)
-                          : const Color(0xFF353535),
+                          : const Color(0xFF38383A),
                     ),
                   ),
                 ),
@@ -749,7 +749,7 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
           ],
         ),
@@ -762,8 +762,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
           child: Text(

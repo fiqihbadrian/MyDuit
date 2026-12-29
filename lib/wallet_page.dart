@@ -153,6 +153,7 @@ class _WalletPageState extends State<WalletPage> {
 
   Widget _buildNormalModeBody() {
     return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 100),
       child: Column(
         children: [
           // Total Balance Card
@@ -160,15 +161,15 @@ class _WalletPageState extends State<WalletPage> {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF212121),
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFF1C1C1E),
+              borderRadius: BorderRadius.circular(16),
             ),
             width: double.infinity,
             child: Column(
               children: [
                 Text(
                   AppStrings.totalBalance,
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -198,7 +199,7 @@ class _WalletPageState extends State<WalletPage> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: const Color(0xFFAFCBEE).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
           ),
           child: Row(
@@ -208,7 +209,7 @@ class _WalletPageState extends State<WalletPage> {
               Expanded(
                 child: Text(
                   'Tekan dan tahan kartu, lalu geser untuk mengubah posisi',
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 13),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 13),
                 ),
               ),
             ],
@@ -217,7 +218,7 @@ class _WalletPageState extends State<WalletPage> {
         // Reorderable List
         Expanded(
           child: ReorderableListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
             itemCount: wallets.length,
             onReorder: (oldIndex, newIndex) {
               setState(() {
@@ -247,6 +248,7 @@ class _WalletPageState extends State<WalletPage> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GridView.builder(
         shrinkWrap: true,
+        padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
@@ -284,7 +286,7 @@ class _WalletPageState extends State<WalletPage> {
       child: Container(
         decoration: BoxDecoration(
           color: Color(wallet['color']).withOpacity(0.15),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: Color(wallet['color']).withOpacity(0.3),
             width: 1,
@@ -301,7 +303,7 @@ class _WalletPageState extends State<WalletPage> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Color(wallet['color']).withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
                       IconData(wallet['icon'], fontFamily: 'MaterialIcons'),
@@ -321,11 +323,16 @@ class _WalletPageState extends State<WalletPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'Rp ${_formatNumber(wallet['balance'])}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: const Color(0xFFB9B9B9),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Rp ${_formatNumber(wallet['balance'])}',
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFFA1A1A6),
+                      ),
                     ),
                   ),
                 ],
@@ -335,7 +342,7 @@ class _WalletPageState extends State<WalletPage> {
               top: 8,
               right: 8,
               child: PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert, size: 20, color: const Color(0xFFB9B9B9)),
+                icon: Icon(Icons.more_vert, size: 20, color: const Color(0xFFA1A1A6)),
                 onSelected: (value) async {
                   if (value == 'edit') {
                     final result = await Navigator.push(
@@ -391,7 +398,7 @@ class _WalletPageState extends State<WalletPage> {
     return Container(
       decoration: BoxDecoration(
         color: Color(wallet['color']).withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Color(wallet['color']).withOpacity(0.3),
           width: 1,
@@ -402,7 +409,7 @@ class _WalletPageState extends State<WalletPage> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: Color(wallet['color']).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Icon(
             IconData(wallet['icon'], fontFamily: 'MaterialIcons'),
@@ -420,7 +427,7 @@ class _WalletPageState extends State<WalletPage> {
         ),
         subtitle: Text(
           'Rp ${_formatNumber(wallet['balance'])}',
-          style: TextStyle(fontSize: 13, color: const Color(0xFFB9B9B9)),
+          style: TextStyle(fontSize: 13, color: const Color(0xFFA1A1A6)),
         ),
         trailing: const Icon(
           Icons.drag_handle,
@@ -434,14 +441,14 @@ class _WalletPageState extends State<WalletPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Wallet?'),
         content: Text('Apakah kamu yakin ingin menghapus wallet "$walletName"? Transaksi terkait akan tetap ada.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () async {
@@ -469,8 +476,8 @@ class _WalletPageState extends State<WalletPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(AppStrings.myWallets),
         content: SizedBox(
           width: double.maxFinite,

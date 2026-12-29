@@ -84,7 +84,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
                 SanitySpacing.lg,
                 SanitySpacing.sm,
                 SanitySpacing.lg,
-                SanitySpacing.xxl,
+                100,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +248,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     final savePart = (s.saved / total).clamp(0.0, 1.0 - spendPart);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(14),
       child: SizedBox(
         height: 7,
         child: Row(
@@ -312,7 +312,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
     final over = spent > limit;
     final remaining = limit - spent;
 
-    final color = Color(cat?['color'] ?? 0xFF797979);
+    final color = Color(cat?['color'] ?? 0xFF8E8E93);
     final barColor = over ? SanityColors.danger : color;
 
     return Container(
@@ -366,7 +366,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
           ),
           const SizedBox(height: SanitySpacing.sm + 2),
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(14),
             child: LinearProgressIndicator(
               value: ratio.clamp(0.0, 1.0),
               minHeight: 5,
@@ -591,7 +591,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
         ),
         const SizedBox(height: SanitySpacing.sm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(14),
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 5,
@@ -718,7 +718,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
         height: (ratio.clamp(0.0, 1.0) * 33).clamp(1.5, 33.0),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
         ),
       ),
     );

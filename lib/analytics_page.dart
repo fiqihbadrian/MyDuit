@@ -126,17 +126,16 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: SanityColors.canvas,
       appBar: AppBar(
         title: Text(AppStrings.analytics, style: const TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
       ),
       // The date range and the tab switch stay mounted even when the selected
       // tab has no records. Hiding them behind the empty state left a user
       // whose only transaction was income stuck on "no expense data" with no
       // way to reach the income view.
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         child: Column(
           children: [
             _buildDateRangePicker(),
@@ -177,12 +176,12 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          const Icon(Icons.bar_chart, size: 56, color: Color(0xFF797979)),
+          const Icon(Icons.bar_chart, size: 56, color: Color(0xFF8E8E93)),
           const SizedBox(height: 16),
           Text(
             isIncome
@@ -190,7 +189,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 : 'Belum ada pengeluaran di periode ini',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Color(0xFFB9B9B9),
+              color: Color(0xFFA1A1A6),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -199,7 +198,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           const Text(
             'Geser rentang tanggal di atas, atau catat transaksi baru.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF797979), fontSize: 13, height: 1.4),
+            style: TextStyle(color: Color(0xFF8E8E93), fontSize: 13, height: 1.4),
           ),
         ],
       ),
@@ -291,8 +290,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.2) : const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? color.withOpacity(0.2) : const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
             width: 2,
@@ -311,7 +310,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 maxLines: 1,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFFB9B9B9),
+                  color: Color(0xFFA1A1A6),
                 ),
               ),
             ),
@@ -342,8 +341,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
@@ -357,7 +356,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             'Saldo Netto',
             style: TextStyle(
               fontSize: 16,
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
             ),
           ),
           const SizedBox(height: 8),
@@ -377,13 +376,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: const Color(0xFF19D600).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     children: [
                       Icon(Icons.arrow_downward, color: const Color(0xFF19D600), size: 24),
                       const SizedBox(height: 8),
-                      Text('Income', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12)),
+                      Text('Income', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12)),
                       const SizedBox(height: 4),
                       Text(
                         'Rp ${_formatNumber(totalIncome)}',
@@ -403,13 +402,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEF4444).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     children: [
                       Icon(Icons.arrow_upward, color: const Color(0xFFEF4444), size: 24),
                       const SizedBox(height: 8),
-                      Text('Expense', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12)),
+                      Text('Expense', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12)),
                       const SizedBox(height: 4),
                       Text(
                         'Rp ${_formatNumber(totalExpense)}',
@@ -434,8 +433,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -453,7 +452,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               ),
             ),
           ),
-          Icon(Icons.arrow_drop_down, color: const Color(0xFFB9B9B9)),
+          Icon(Icons.arrow_drop_down, color: const Color(0xFFA1A1A6)),
         ],
       ),
     );
@@ -470,7 +469,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           data: ThemeData.dark().copyWith(
             colorScheme: const ColorScheme.dark(
               primary: Color(0xFFAFCBEE),
-              surface: Color(0xFF212121),
+              surface: Color(0xFF1C1C1E),
             ),
           ),
           child: child!,
@@ -518,8 +517,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: AspectRatio(
         aspectRatio: 1,
@@ -585,7 +584,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                     selectedCategory,
                     style: TextStyle(
                       fontSize: 14,
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                     ),
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -629,8 +628,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,7 +654,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isSelected ? const Color(0xFFAFCBEE).withOpacity(0.1) : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isSelected ? const Color(0xFFAFCBEE) : Colors.transparent,
                   width: 2,
@@ -681,14 +680,14 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                            color: hasTransactions ? const Color(0xFFFFFFFF) : const Color(0xFFB9B9B9),
+                            color: hasTransactions ? const Color(0xFFFFFFFF) : const Color(0xFFA1A1A6),
                           ),
                         ),
                         Text(
                           hasTransactions ? 'Rp ${_formatNumber(entry.value)}' : 'Belum ada transaksi',
                           style: TextStyle(
                             fontSize: 12,
-                            color: const Color(0xFFB9B9B9),
+                            color: const Color(0xFFA1A1A6),
                           ),
                         ),
                       ],
@@ -699,11 +698,11 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                      color: hasTransactions ? const Color(0xFFFFFFFF) : const Color(0xFFB9B9B9),
+                      color: hasTransactions ? const Color(0xFFFFFFFF) : const Color(0xFFA1A1A6),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_ios, size: 14, color: const Color(0xFFB9B9B9)),
+                  Icon(Icons.arrow_forward_ios, size: 14, color: const Color(0xFFA1A1A6)),
                 ],
               ),
             ),
@@ -728,9 +727,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
         return Container(
@@ -767,7 +766,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               const SizedBox(height: 8),
               Text(
                 '${categoryTransactions.length} transaksi',
-                style: TextStyle(color: const Color(0xFFB9B9B9)),
+                style: TextStyle(color: const Color(0xFFA1A1A6)),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -781,8 +780,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF212121),
-                        borderRadius: BorderRadius.circular(12),
+                        color: const Color(0xFF1C1C1E),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
@@ -802,7 +801,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                   DateFormat('dd MMM yyyy, HH:mm').format(txDate),
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: const Color(0xFFB9B9B9),
+                                    color: const Color(0xFFA1A1A6),
                                   ),
                                 ),
                               ],
@@ -835,8 +834,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
       ),
       child: Row(
@@ -848,7 +847,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               '$selectedCategory jadi kategori $typeLabel terbesar, menyumbang ${selectedCategoryPercentage.toStringAsFixed(1)}% dari total $typeLabel di periode ini.',
               style: TextStyle(
                 fontSize: 14,
-                color: const Color(0xFFB9B9B9),
+                color: const Color(0xFFA1A1A6),
                 height: 1.5,
               ),
             ),
@@ -867,7 +866,6 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     }).toList();
     
     final expenseTransactions = transactions.where((tx) => tx['type'] == 'expense').toList();
-    final incomeTransactions = transactions.where((tx) => tx['type'] == 'income').toList();
     
     final daysDiff = endDate.difference(startDate).inDays + 1;
     final avgDailySpending = totalExpense / daysDiff;
@@ -916,8 +914,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -943,7 +941,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               label,
               style: const TextStyle(
                 fontSize: 11,
-                color: Color(0xFFB9B9B9),
+                color: Color(0xFFA1A1A6),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

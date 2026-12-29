@@ -45,11 +45,11 @@ InputDecoration _fieldDecoration(String label, {String? hint}) {
     labelStyle: const TextStyle(color: SanityColors.body),
     hintStyle: const TextStyle(color: SanityColors.stone),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(color: SanityColors.dividerDark),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(color: SanityColors.primary),
     ),
   );
@@ -263,7 +263,7 @@ class _JoinSharedDialogState extends State<_JoinSharedDialog> {
                   color: SanityColors.ink,
                   letterSpacing: 2,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'monospace'),
+                  fontFamily: SanityType.monoFamily),
               decoration: _fieldDecoration(AppStrings.sharedInviteCode)
                   .copyWith(counterText: ''),
             ),
@@ -564,7 +564,7 @@ class _SharedGoalPageState extends State<SharedGoalPage> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: SanityColors.primary,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,7 +618,7 @@ class _SharedGoalPageState extends State<SharedGoalPage> {
           ),
           const SizedBox(height: 14),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(16),
             child: LinearProgressIndicator(
               value: stat.progress,
               backgroundColor: SanityColors.onPrimary.withValues(alpha: 0.18),
@@ -660,7 +660,7 @@ class _SharedGoalPageState extends State<SharedGoalPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: SanityColors.surfaceCard,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -745,7 +745,7 @@ class _SharedGoalPageState extends State<SharedGoalPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: SanityColors.surfaceCard,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: SanityColors.dividerDark),
       ),
       child: Row(
@@ -805,7 +805,7 @@ class _SharedGoalPageState extends State<SharedGoalPage> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: SanityColors.surfaceCard,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [

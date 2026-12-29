@@ -63,7 +63,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: Text(
           AppStrings.manageCategories,
@@ -83,7 +83,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
           controller: _tabController,
           indicatorColor: const Color(0xFFAFCBEE),
           labelColor: const Color(0xFFAFCBEE),
-          unselectedLabelColor: const Color(0xFFB9B9B9),
+          unselectedLabelColor: const Color(0xFFA1A1A6),
           tabs: const [
             Tab(text: 'Pemasukan'),
             Tab(text: 'Pengeluaran'),
@@ -108,11 +108,11 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.category_outlined, size: 48, color: const Color(0xFF797979)),
+            Icon(Icons.category_outlined, size: 48, color: const Color(0xFF8E8E93)),
             const SizedBox(height: 12),
             Text(
               'Belum ada kategori',
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
             ),
           ],
         ),
@@ -141,8 +141,8 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -150,7 +150,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Color(category['color']).withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
               IconData(category['icon'], fontFamily: 'MaterialIcons'),
@@ -170,11 +170,11 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
             ),
           ),
           IconButton(
-            icon: Icon(Icons.edit, size: 20, color: const Color(0xFFB9B9B9)),
+            icon: Icon(Icons.edit, size: 20, color: const Color(0xFFA1A1A6)),
             onPressed: () => _showEditCategoryDialog(category),
           ),
           IconButton(
-            icon: Icon(Icons.delete, size: 20, color: const Color(0xFFB9B9B9)),
+            icon: Icon(Icons.delete, size: 20, color: const Color(0xFFA1A1A6)),
             onPressed: () => _showDeleteConfirmation(category),
           ),
           // Drag handle
@@ -182,7 +182,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
             index: index,
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: Icon(Icons.drag_indicator, color: const Color(0xFF797979), size: 22),
+              child: Icon(Icons.drag_indicator, color: const Color(0xFF8E8E93), size: 22),
             ),
           ),
         ],
@@ -200,8 +200,8 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(AppStrings.addCategory),
           content: SingleChildScrollView(
             child: Column(
@@ -233,7 +233,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                 // Icon Selector
                 Text(
                   'Icon',
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -249,9 +249,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF212121),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF353535)),
+                      color: const Color(0xFF1C1C1E),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF38383A)),
                     ),
                     child: Row(
                       children: [
@@ -259,7 +259,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: Color(selectedColor).withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
                             IconData(selectedIcon, fontFamily: 'MaterialIcons'),
@@ -270,7 +270,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                         const SizedBox(width: 12),
                         const Text('Pilih Icon'),
                         const Spacer(),
-                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                       ],
                     ),
                   ),
@@ -279,7 +279,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                 // Color Selector
                 Text(
                   'Warna',
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -295,9 +295,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF212121),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF353535)),
+                      color: const Color(0xFF1C1C1E),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF38383A)),
                     ),
                     child: Row(
                       children: [
@@ -306,14 +306,14 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                           height: 40,
                           decoration: BoxDecoration(
                             color: Color(selectedColor),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: const Color(0x3DFFFFFF), width: 2),
                           ),
                         ),
                         const SizedBox(width: 12),
                         const Text('Pilih Warna'),
                         const Spacer(),
-                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                       ],
                     ),
                   ),
@@ -324,7 +324,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
             TextButton(
               onPressed: () async {
@@ -356,8 +356,8 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(AppStrings.editCategory),
           content: SingleChildScrollView(
             child: Column(
@@ -375,7 +375,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                 // Icon Selector
                 Text(
                   'Icon',
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -391,9 +391,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF212121),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF353535)),
+                      color: const Color(0xFF1C1C1E),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF38383A)),
                     ),
                     child: Row(
                       children: [
@@ -401,7 +401,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: Color(selectedColor).withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
                             IconData(selectedIcon, fontFamily: 'MaterialIcons'),
@@ -412,7 +412,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                         const SizedBox(width: 12),
                         const Text('Pilih Icon'),
                         const Spacer(),
-                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                       ],
                     ),
                   ),
@@ -421,7 +421,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                 // Color Selector
                 Text(
                   'Warna',
-                  style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+                  style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -437,9 +437,9 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF212121),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF353535)),
+                      color: const Color(0xFF1C1C1E),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF38383A)),
                     ),
                     child: Row(
                       children: [
@@ -448,14 +448,14 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
                           height: 40,
                           decoration: BoxDecoration(
                             color: Color(selectedColor),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: const Color(0x3DFFFFFF), width: 2),
                           ),
                         ),
                         const SizedBox(width: 12),
                         const Text('Pilih Warna'),
                         const Spacer(),
-                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                        Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                       ],
                     ),
                   ),
@@ -466,7 +466,7 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
             TextButton(
               onPressed: () async {
@@ -497,14 +497,14 @@ class _ManageCategoriesPageState extends State<ManageCategoriesPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(AppStrings.deleteCategory),
         content: Text('Apakah kamu yakin ingin menghapus kategori "${category['name']}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () async {

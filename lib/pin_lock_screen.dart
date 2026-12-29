@@ -98,8 +98,8 @@ class _PinLockScreenState extends State<PinLockScreen> {
       builder: (context) {
         final answerController = TextEditingController();
         return AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: const Text(
             'Pertanyaan Keamanan',
             style: TextStyle(color: const Color(0xFFFFFFFF)),
@@ -130,7 +130,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, answerController.text),
@@ -184,8 +184,8 @@ class _PinLockScreenState extends State<PinLockScreen> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isConfirming ? 'Konfirmasi PIN Baru' : 'PIN Baru',
             style: const TextStyle(color: const Color(0xFFFFFFFF)),
@@ -197,7 +197,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                 isConfirming
                     ? 'Masukkan PIN lagi untuk konfirmasi'
                     : 'Masukkan 4 digit PIN baru',
-                style: TextStyle(color: const Color(0xFFB9B9B9)),
+                style: TextStyle(color: const Color(0xFFA1A1A6)),
               ),
               const SizedBox(height: 24),
               Row(
@@ -212,7 +212,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                       shape: BoxShape.circle,
                       color: (isConfirming ? confirmPin.length : pin.length) > index
                           ? const Color(0xFFAFCBEE)
-                          : const Color(0xFF353535),
+                          : const Color(0xFF38383A),
                     ),
                   ),
                 ),
@@ -311,7 +311,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
           ],
         ),
@@ -323,7 +323,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return const Scaffold(
-        backgroundColor: Color(0xFF0B0B0B),
+        backgroundColor: Color(0xFF000000),
         body: Center(
           child: CircularProgressIndicator(color: Color(0xFFAFCBEE)),
         ),
@@ -331,7 +331,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -370,7 +370,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
               Text(
                 'Masukkan PIN untuk membuka',
                 style: TextStyle(
-                  color: const Color(0xFFB9B9B9),
+                  color: const Color(0xFFA1A1A6),
                   fontSize: 16,
                 ),
               ),
@@ -390,11 +390,11 @@ class _PinLockScreenState extends State<PinLockScreen> {
                       shape: BoxShape.circle,
                       color: enteredPin.length > index
                           ? const Color(0xFFAFCBEE)
-                          : const Color(0xFF353535),
+                          : const Color(0xFF38383A),
                       border: Border.all(
                         color: enteredPin.length > index
                             ? const Color(0xFFAFCBEE)
-                            : const Color(0xFF797979),
+                            : const Color(0xFF8E8E93),
                         width: 2,
                       ),
                     ),
@@ -448,10 +448,10 @@ class _PinLockScreenState extends State<PinLockScreen> {
       onTap: () => _onNumberTap(number),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFF353535),
+            color: const Color(0xFF38383A),
             width: 1,
           ),
         ),
@@ -474,10 +474,10 @@ class _PinLockScreenState extends State<PinLockScreen> {
       onTap: _onBackspace,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFF353535),
+            color: const Color(0xFF38383A),
             width: 1,
           ),
         ),
@@ -497,8 +497,8 @@ class _PinLockScreenState extends State<PinLockScreen> {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
           child: Text(

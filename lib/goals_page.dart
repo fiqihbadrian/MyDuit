@@ -52,7 +52,7 @@ class _GoalsPageState extends State<GoalsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       // Keyboard (dialog) tidak boleh menyusutkan halaman ini — Column-nya
       // tidak scrollable, dan dulu overflow 45px waktu keyboard muncul.
       resizeToAvoidBottomInset: false,
@@ -162,7 +162,7 @@ class _GoalsPageState extends State<GoalsPage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: SanityColors.surfaceCard,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _GoalsPageState extends State<GoalsPage> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: SanityColors.surfaceCard,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,7 +279,7 @@ class _GoalsPageState extends State<GoalsPage> {
             ),
             const SizedBox(height: 6),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(14),
               child: LinearProgressIndicator(
                 value: stat.progress,
                 backgroundColor: SanityColors.dividerDark,
@@ -310,8 +310,8 @@ class _GoalsPageState extends State<GoalsPage> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF212121),
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFF1C1C1E),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(Icons.flag, color: Color(0xFFAFCBEE), size: 24),
           ),
@@ -333,7 +333,7 @@ class _GoalsPageState extends State<GoalsPage> {
         // White here was left over from the old saturated blue and rendered at
         // 1.7:1 — the summary was effectively invisible.
         color: SanityColors.primary,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,7 +372,7 @@ class _GoalsPageState extends State<GoalsPage> {
           const SizedBox(height: 16),
           // Progress Bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(16),
             child: LinearProgressIndicator(
               value: overallProgress / 100,
               backgroundColor: SanityColors.onPrimary.withValues(alpha: 0.18),
@@ -402,16 +402,16 @@ class _GoalsPageState extends State<GoalsPage> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF212121),
+              color: const Color(0xFF1C1C1E),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.flag_outlined, size: 64, color: const Color(0xFF797979)),
+            child: Icon(Icons.flag_outlined, size: 64, color: const Color(0xFF8E8E93)),
           ),
           const SizedBox(height: 24),
           Text(
             AppStrings.noGoalsYet,
             style: TextStyle(
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
@@ -419,7 +419,7 @@ class _GoalsPageState extends State<GoalsPage> {
           const SizedBox(height: 8),
           Text(
             AppStrings.createTargetNow,
-            style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+            style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -430,8 +430,8 @@ class _GoalsPageState extends State<GoalsPage> {
               );
               if (result == true) _loadGoals();
             },
-            icon: const Icon(Icons.add, color: const Color(0xFF0B0B0B)),
-            label: Text(AppStrings.createTarget, style: TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold)),
+            icon: const Icon(Icons.add, color: const Color(0xFF000000)),
+            label: Text(AppStrings.createTarget, style: TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFAFCBEE),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14)),
@@ -443,7 +443,7 @@ class _GoalsPageState extends State<GoalsPage> {
 
   Widget _buildGoalsList() {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       itemCount: goals.length,
       itemBuilder: (context, index) {
         final goal = goals[index];
@@ -474,8 +474,8 @@ class _GoalsPageState extends State<GoalsPage> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
           border: isCompleted 
               ? Border.all(color: const Color(0xFF19D600), width: 2)
               : null,
@@ -489,7 +489,7 @@ class _GoalsPageState extends State<GoalsPage> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Color(goal['color']).withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
                     IconData(goal['icon'], fontFamily: 'MaterialIcons'),
@@ -519,7 +519,7 @@ class _GoalsPageState extends State<GoalsPage> {
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF19D600),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text(
                                 AppStrings.goalCompleted,
@@ -536,7 +536,7 @@ class _GoalsPageState extends State<GoalsPage> {
                       Text(
                         'Target: Rp ${_formatNumber(targetAmount)}',
                         style: TextStyle(
-                          color: const Color(0xFFB9B9B9),
+                          color: const Color(0xFFA1A1A6),
                           fontSize: 13,
                         ),
                       ),
@@ -549,10 +549,10 @@ class _GoalsPageState extends State<GoalsPage> {
             
             // Progress Bar
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(16),
               child: LinearProgressIndicator(
                 value: progress / 100,
-                backgroundColor: const Color(0xFF353535),
+                backgroundColor: const Color(0xFF38383A),
                 valueColor: AlwaysStoppedAnimation<Color>(
                   isCompleted ? const Color(0xFF19D600) : Color(goal['color']),
                 ),
@@ -589,7 +589,7 @@ class _GoalsPageState extends State<GoalsPage> {
               Text(
                 'Sisa Rp ${_formatNumber(targetAmount - currentAmount)}',
                 style: TextStyle(
-                  color: const Color(0xFFB9B9B9),
+                  color: const Color(0xFFA1A1A6),
                   fontSize: 12,
                 ),
               ),

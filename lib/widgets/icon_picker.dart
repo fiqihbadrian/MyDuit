@@ -127,8 +127,8 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF212121),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: const Color(0xFF1C1C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         padding: const EdgeInsets.all(16),
         constraints: const BoxConstraints(maxHeight: 600),
@@ -148,12 +148,12 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: const Color(0xFFB9B9B9)),
+                  icon: const Icon(Icons.close, color: const Color(0xFFA1A1A6)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            const Divider(color: const Color(0xFFB9B9B9)),
+            const Divider(color: const Color(0xFFA1A1A6)),
             const SizedBox(height: 8),
             
             // Icon Grid
@@ -177,8 +177,8 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
                       decoration: BoxDecoration(
                         color: isSelected 
                             ? const Color(0xFFAFCBEE).withOpacity(0.2)
-                            : const Color(0xFF212121),
-                        borderRadius: BorderRadius.circular(12),
+                            : const Color(0xFF1C1C1E),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected 
                               ? const Color(0xFFAFCBEE)
@@ -190,7 +190,7 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
                         icon,
                         color: isSelected 
                             ? const Color(0xFFAFCBEE)
-                            : const Color(0xFFB9B9B9),
+                            : const Color(0xFFA1A1A6),
                         size: 28,
                       ),
                     ),
@@ -209,10 +209,10 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
                     onPressed: () => Navigator.pop(context),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor: const Color(0xFF212121)),
+                      backgroundColor: const Color(0xFF1C1C1E)),
                     child: Text(
                       'Batal',
-                      style: TextStyle(color: const Color(0xFFB9B9B9)),
+                      style: TextStyle(color: const Color(0xFFA1A1A6)),
                     ),
                   ),
                 ),
@@ -228,7 +228,7 @@ class _IconPickerDialogState extends State<IconPickerDialog> {
                     child: const Text(
                       'Pilih',
                       style: TextStyle(
-                        color: const Color(0xFF0B0B0B),
+                        color: const Color(0xFF000000),
                         fontWeight: FontWeight.bold,
                       ),
                     ),

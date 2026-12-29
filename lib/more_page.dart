@@ -7,6 +7,7 @@ import 'services/app_strings.dart';
 import 'services/google_drive_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'manage_categories_page.dart';
+import 'theme/sanity_theme.dart';
 import 'edit_profile_page.dart';
 import 'export_import_page.dart';
 import 'export_excel_page.dart';
@@ -101,11 +102,12 @@ class _MorePageState extends State<MorePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: SanityColors.canvas,
       appBar: AppBar(
         title: Text(AppStrings.more, style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 100),
         child: Column(
           children: [
             const SizedBox(height: 16),
@@ -245,7 +247,7 @@ class _MorePageState extends State<MorePage> {
                   Text(
                     'MyUang',
                     style: TextStyle(
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -254,7 +256,7 @@ class _MorePageState extends State<MorePage> {
                   Text(
                     'Versi 1.0.9',
                     style: TextStyle(
-                      color: const Color(0xFF797979),
+                      color: const Color(0xFF8E8E93),
                       fontSize: 12,
                     ),
                   ),
@@ -262,7 +264,7 @@ class _MorePageState extends State<MorePage> {
                   Text(
                     'Aplikasi buatan Fiqih Badrian',
                     style: TextStyle(
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                       fontSize: 11,
                     ),
                   ),
@@ -301,8 +303,8 @@ class _MorePageState extends State<MorePage> {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
@@ -346,7 +348,7 @@ class _MorePageState extends State<MorePage> {
                       color: const Color(0xFFAFCBEE),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF212121),
+                        color: const Color(0xFF1C1C1E),
                         width: 2,
                       ),
                     ),
@@ -379,7 +381,7 @@ class _MorePageState extends State<MorePage> {
                     profile['email'] ?? 'user@myduit.app',
                     style: TextStyle(
                       fontSize: 14,
-                      color: const Color(0xFFB9B9B9),
+                      color: const Color(0xFFA1A1A6),
                     ),
                   ),
                 ],
@@ -391,7 +393,7 @@ class _MorePageState extends State<MorePage> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: const Color(0xFFAFCBEE).withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: const Icon(
                 Icons.edit,
@@ -415,7 +417,7 @@ class _MorePageState extends State<MorePage> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFFB9B9B9),
+            color: const Color(0xFFA1A1A6),
             letterSpacing: 0.5,
           ),
         ),
@@ -427,8 +429,8 @@ class _MorePageState extends State<MorePage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: ListTile(
         onTap: onTap,
@@ -436,7 +438,7 @@ class _MorePageState extends State<MorePage> {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: const Color(0xFFAFCBEE).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Icon(icon, color: const Color(0xFFAFCBEE), size: 20),
         ),
@@ -456,14 +458,14 @@ class _MorePageState extends State<MorePage> {
                 trailing,
                 style: TextStyle(
                   fontSize: 14,
-                  color: const Color(0xFFB9B9B9),
+                  color: const Color(0xFFA1A1A6),
                 ),
               ),
               const SizedBox(width: 8),
             ],
             Icon(
               Icons.chevron_right,
-              color: const Color(0xFF797979),
+              color: const Color(0xFF8E8E93),
               size: 20,
             ),
           ],
@@ -478,8 +480,8 @@ class _MorePageState extends State<MorePage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: ListTile(
         onTap: _handleGoogleAccountTap,
@@ -487,7 +489,7 @@ class _MorePageState extends State<MorePage> {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: const Color(0xFFAFCBEE).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: const Icon(Icons.alternate_email,
               color: Color(0xFFAFCBEE), size: 20),
@@ -506,7 +508,7 @@ class _MorePageState extends State<MorePage> {
               : AppStrings.googleAccountHint,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: Color(0xFFB9B9B9)),
+          style: const TextStyle(fontSize: 12, color: Color(0xFFA1A1A6)),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -516,7 +518,7 @@ class _MorePageState extends State<MorePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFF19D600).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
                   AppStrings.googleConnected,
@@ -528,7 +530,7 @@ class _MorePageState extends State<MorePage> {
                 ),
               ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: Color(0xFF797979), size: 20),
+            const Icon(Icons.chevron_right, color: Color(0xFF8E8E93), size: 20),
           ],
         ),
       ),
@@ -544,7 +546,7 @@ class _MorePageState extends State<MorePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
+        backgroundColor: const Color(0xFF1C1C1E),
         title: Text(
           AppStrings.googleConnectTitle,
           style: const TextStyle(
@@ -554,19 +556,19 @@ class _MorePageState extends State<MorePage> {
         ),
         content: Text(
           AppStrings.googleConnectBody,
-          style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 13),
+          style: const TextStyle(color: Color(0xFFA1A1A6), fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(AppStrings.cancel,
-                style: const TextStyle(color: Color(0xFFB9B9B9))),
+                style: const TextStyle(color: Color(0xFFA1A1A6))),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFAFCBEE),
-              foregroundColor: const Color(0xFF0B0B0B),
+              foregroundColor: const Color(0xFF000000),
             ),
             child: Text(
               AppStrings.googleConnectButton,
@@ -595,7 +597,7 @@ class _MorePageState extends State<MorePage> {
     final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
+        backgroundColor: const Color(0xFF1C1C1E),
         title: Text(
           _googleEmail.isEmpty ? AppStrings.googleAccount : _googleEmail,
           style: const TextStyle(
@@ -605,7 +607,7 @@ class _MorePageState extends State<MorePage> {
         ),
         content: Text(
           SharedSync.accountName,
-          style: const TextStyle(color: Color(0xFFB9B9B9), fontSize: 13),
+          style: const TextStyle(color: Color(0xFFA1A1A6), fontSize: 13),
         ),
         actions: [
           TextButton(
@@ -616,13 +618,13 @@ class _MorePageState extends State<MorePage> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'cancel'),
             child: Text(AppStrings.cancel,
-                style: const TextStyle(color: Color(0xFFB9B9B9))),
+                style: const TextStyle(color: Color(0xFFA1A1A6))),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, 'sync'),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFAFCBEE),
-              foregroundColor: const Color(0xFF0B0B0B),
+              foregroundColor: const Color(0xFF000000),
             ),
             child: Text(AppStrings.googleSyncNow,
                 style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -661,8 +663,8 @@ class _MorePageState extends State<MorePage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: ListTile(
         onTap: () async {
@@ -678,7 +680,7 @@ class _MorePageState extends State<MorePage> {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: const Color(0xFFAFCBEE).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Icon(Icons.cloud, color: const Color(0xFFAFCBEE), size: 20),
         ),
@@ -695,7 +697,7 @@ class _MorePageState extends State<MorePage> {
                 _googleDriveEmail!,
                 style: TextStyle(
                   fontSize: 12,
-                  color: const Color(0xFFB9B9B9),
+                  color: const Color(0xFFA1A1A6),
                 ),
               )
             : null,
@@ -707,7 +709,7 @@ class _MorePageState extends State<MorePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFF19D600).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Text(
                   'Connected',
@@ -722,7 +724,7 @@ class _MorePageState extends State<MorePage> {
             ],
             Icon(
               Icons.chevron_right,
-              color: const Color(0xFF797979),
+              color: const Color(0xFF8E8E93),
               size: 20,
             ),
           ],
@@ -735,8 +737,8 @@ class _MorePageState extends State<MorePage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFEF4444).withOpacity(0.3),
           width: 1,
@@ -751,7 +753,7 @@ class _MorePageState extends State<MorePage> {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: const Color(0xFFEF4444).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: const Icon(Icons.logout, color: Color(0xFFEF4444), size: 20),
         ),
@@ -771,8 +773,8 @@ class _MorePageState extends State<MorePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Keluar dari MyUang?'),
         content: const Text('Apakah kamu yakin ingin keluar?'),
         actions: [
@@ -780,7 +782,7 @@ class _MorePageState extends State<MorePage> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppStrings.cancel,
-              style: TextStyle(color: const Color(0xFFB9B9B9)),
+              style: TextStyle(color: const Color(0xFFA1A1A6)),
             ),
           ),
           TextButton(
@@ -802,8 +804,8 @@ class _MorePageState extends State<MorePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Reset Semua Data?', style: TextStyle(color: const Color(0xFFFFFFFF))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -811,14 +813,14 @@ class _MorePageState extends State<MorePage> {
           children: [
             const Text(
               'Semua transaksi akan dihapus dan wallet akan direset ke kondisi awal (balance 0).',
-              style: TextStyle(color: const Color(0xFFB9B9B9)),
+              style: TextStyle(color: const Color(0xFFA1A1A6)),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF59E0B).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
               ),
               child: Row(
@@ -828,7 +830,7 @@ class _MorePageState extends State<MorePage> {
                   Expanded(
                     child: Text(
                       'Tindakan ini tidak dapat dibatalkan!',
-                      style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -837,7 +839,7 @@ class _MorePageState extends State<MorePage> {
             const SizedBox(height: 16),
             Text(
               'Apakah kamu ingin export data sebagai backup sebelum reset?',
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 13),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 13),
             ),
           ],
         ),
@@ -846,7 +848,7 @@ class _MorePageState extends State<MorePage> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppStrings.cancel,
-              style: TextStyle(color: const Color(0xFFB9B9B9)),
+              style: TextStyle(color: const Color(0xFFA1A1A6)),
             ),
           ),
           TextButton(
@@ -870,7 +872,7 @@ class _MorePageState extends State<MorePage> {
               backgroundColor: const Color(0xFFAFCBEE)),
             child: const Text(
               'Export',
-              style: TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold),
+              style: TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -882,21 +884,21 @@ class _MorePageState extends State<MorePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Konfirmasi Terakhir', style: TextStyle(color: const Color(0xFFFFFFFF))),
         content: Text(
           exportFirst
               ? 'Data sudah di-export. Lanjutkan reset semua data?'
               : 'Yakin ingin reset semua data tanpa backup?',
-          style: const TextStyle(color: const Color(0xFFB9B9B9)),
+          style: const TextStyle(color: const Color(0xFFA1A1A6)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Batal',
-              style: TextStyle(color: const Color(0xFFB9B9B9)),
+              style: TextStyle(color: const Color(0xFFA1A1A6)),
             ),
           ),
           TextButton(

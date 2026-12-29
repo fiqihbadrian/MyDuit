@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'services/app_strings.dart';
 import 'package:flutter/services.dart';
-import 'services/app_strings.dart';
 import 'package:intl/intl.dart';
-import 'services/app_strings.dart';
 import 'services/database_service.dart';
-import 'services/app_strings.dart';
 import 'add_goal_page.dart';
-import 'services/app_strings.dart';
 
 class GoalDetailPage extends StatefulWidget {
   final String goalId;
@@ -41,7 +37,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
   Widget build(BuildContext context) {
     if (goal == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0B0B0B),
+        backgroundColor: const Color(0xFF000000),
         appBar: AppBar(title: const Text('Goal tidak ditemukan')),
         body: const Center(child: Text('Goal tidak ditemukan')),
       );
@@ -55,7 +51,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     final isCompleted = currentAmount >= targetAmount;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       body: Column(
         children: [
           _buildHeader(),
@@ -129,7 +125,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
               ),
               PopupMenuButton(
                 icon: Icon(Icons.more_vert, color: Color(goal!['color'])),
-                color: const Color(0xFF212121),
+                color: const Color(0xFF1C1C1E),
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     child: Row(
@@ -202,17 +198,17 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
             'dari Rp ${_formatNumber(goal!['targetAmount'])}',
             style: TextStyle(
               fontSize: 16,
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
             ),
           ),
           const SizedBox(height: 24),
           
           // Progress Bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             child: LinearProgressIndicator(
               value: progress / 100,
-              backgroundColor: const Color(0xFF353535),
+              backgroundColor: const Color(0xFF38383A),
               valueColor: AlwaysStoppedAnimation<Color>(
                 isCompleted ? const Color(0xFF19D600) : Color(goal!['color']),
               ),
@@ -238,7 +234,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xFF19D600),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     '✓ Tercapai!',
@@ -289,8 +285,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
@@ -300,7 +296,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
               label,
               style: TextStyle(
                 fontSize: 13,
-                color: const Color(0xFFB9B9B9),
+                color: const Color(0xFFA1A1A6),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -318,8 +314,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,7 +333,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           _buildDetailRow('Terkumpul', 'Rp ${_formatNumber(goal!['currentAmount'])}'),
           _buildDetailRow('Sisa', 'Rp ${_formatNumber(remaining > 0 ? remaining : 0)}'),
           if (hasDeadline) ...[
-            const Divider(height: 24, color: const Color(0xFFB9B9B9)),
+            const Divider(height: 24, color: const Color(0xFFA1A1A6)),
             _buildDetailRow(
               'Deadline',
               DateFormat('dd MMMM yyyy').format(DateTime.parse(goal!['deadline'])),
@@ -361,7 +357,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           Text(
             label,
             style: TextStyle(
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontSize: 14,
             ),
           ),
@@ -383,8 +379,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,7 +397,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           Text(
             goal!['description'],
             style: TextStyle(
-              color: const Color(0xFFB9B9B9),
+              color: const Color(0xFFA1A1A6),
               fontSize: 14,
               height: 1.5,
             ),
@@ -419,27 +415,27 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(AppStrings.addFunds),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dari Wallet', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14)),
+                Text('Dari Wallet', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF212121),
-                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0xFF1C1C1E),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: DropdownButton<String>(
                     value: selectedWalletId,
                     isExpanded: true,
                     underline: const SizedBox(),
-                    dropdownColor: const Color(0xFF212121),
+                    dropdownColor: const Color(0xFF1C1C1E),
                     items: wallets.map<DropdownMenuItem<String>>((wallet) {
                       return DropdownMenuItem<String>(
                         value: wallet['id'],
@@ -460,7 +456,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Jumlah', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14)),
+                Text('Jumlah', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: amountController,
@@ -470,9 +466,9 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   decoration: InputDecoration(
                     hintText: '0',
                     prefixText: 'Rp ',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                     filled: true,
-                    fillColor: const Color(0xFF212121),
+                    fillColor: const Color(0xFF1C1C1E),
                   ),
                 ),
               ],
@@ -481,7 +477,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
             TextButton(
               onPressed: () async {
@@ -545,27 +541,27 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF212121),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: const Color(0xFF1C1C1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(AppStrings.withdrawFunds),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Ke Wallet', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14)),
+                Text('Ke Wallet', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF212121),
-                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0xFF1C1C1E),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: DropdownButton<String>(
                     value: selectedWalletId,
                     isExpanded: true,
                     underline: const SizedBox(),
-                    dropdownColor: const Color(0xFF212121),
+                    dropdownColor: const Color(0xFF1C1C1E),
                     items: wallets.map<DropdownMenuItem<String>>((wallet) {
                       return DropdownMenuItem<String>(
                         value: wallet['id'],
@@ -586,7 +582,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Jumlah', style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14)),
+                Text('Jumlah', style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: amountController,
@@ -596,9 +592,9 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                   decoration: InputDecoration(
                     hintText: '0',
                     prefixText: 'Rp ',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                     filled: true,
-                    fillColor: const Color(0xFF212121),
+                    fillColor: const Color(0xFF1C1C1E),
                   ),
                 ),
               ],
@@ -607,7 +603,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+              child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
             ),
             TextButton(
               onPressed: () async {
@@ -679,8 +675,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(AppStrings.cannotDelete),
         content: Text(
           'Target ini masih memiliki saldo Rp ${_formatNumber(goal!['currentAmount'])}\n\nTarik saldo terlebih dahulu sebelum menghapus target.',
@@ -689,7 +685,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () {
@@ -707,14 +703,14 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Target?'),
         content: const Text('Apakah kamu yakin ingin menghapus target ini?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text(AppStrings.cancel, style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () async {
@@ -756,16 +752,16 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(40),
         decoration: BoxDecoration(
-          color: const Color(0xFF212121),
-          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
-            Icon(Icons.history, size: 48, color: const Color(0xFF797979)),
+            Icon(Icons.history, size: 48, color: const Color(0xFF8E8E93)),
             const SizedBox(height: 12),
             Text(
               AppStrings.noHistoryYet,
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14),
             ),
           ],
         ),
@@ -776,8 +772,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -809,8 +805,8 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -843,7 +839,7 @@ class _GoalDetailPageState extends State<GoalDetailPage> {
                 Text(
                   '${date.day}/${date.month}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}',
                   style: TextStyle(
-                    color: const Color(0xFFB9B9B9),
+                    color: const Color(0xFFA1A1A6),
                     fontSize: 12,
                   ),
                 ),

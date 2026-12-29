@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 import 'services/app_strings.dart';
 import 'package:flutter/services.dart';
-import 'services/app_strings.dart';
 import 'package:intl/intl.dart';
-import 'services/app_strings.dart';
 import 'services/database_service.dart';
-import 'services/app_strings.dart';
 import 'widgets/icon_picker.dart';
-import 'services/app_strings.dart';
 import 'widgets/color_picker.dart';
-import 'services/app_strings.dart';
 
 class AddGoalPage extends StatefulWidget {
   final Map<String, dynamic>? initialGoal;
@@ -57,7 +52,7 @@ class _AddGoalPageState extends State<AddGoalPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: Text(
           widget.initialGoal != null ? 'Edit Target' : AppStrings.addGoal,
@@ -81,10 +76,10 @@ class _AddGoalPageState extends State<AddGoalPage> {
               decoration: InputDecoration(
                 hintText: 'Misal: Liburan ke Bali, HP Baru',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 filled: true,
-                fillColor: const Color(0xFF212121),
+                fillColor: const Color(0xFF1C1C1E),
               ),
             ),
             
@@ -96,8 +91,8 @@ class _AddGoalPageState extends State<AddGoalPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: TextField(
                 controller: targetController,
@@ -107,12 +102,12 @@ class _AddGoalPageState extends State<AddGoalPage> {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: '0',
-                  hintStyle: TextStyle(color: const Color(0xFF797979)),
+                  hintStyle: TextStyle(color: const Color(0xFF8E8E93)),
                   prefixText: 'Rp ',
                   prefixStyle: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFB9B9B9),
+                    color: const Color(0xFFA1A1A6),
                   ),
                 ),
               ),
@@ -136,9 +131,9 @@ class _AddGoalPageState extends State<AddGoalPage> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF353535)),
+                  color: const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF38383A)),
                 ),
                 child: Row(
                   children: [
@@ -146,7 +141,7 @@ class _AddGoalPageState extends State<AddGoalPage> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: Color(selectedColor).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         IconData(selectedIcon, fontFamily: 'MaterialIcons'),
@@ -157,7 +152,7 @@ class _AddGoalPageState extends State<AddGoalPage> {
                     const SizedBox(width: 12),
                     const Text('Pilih Icon', style: TextStyle(fontSize: 16)),
                     const Spacer(),
-                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                   ],
                 ),
               ),
@@ -181,9 +176,9 @@ class _AddGoalPageState extends State<AddGoalPage> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF353535)),
+                  color: const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF38383A)),
                 ),
                 child: Row(
                   children: [
@@ -192,14 +187,14 @@ class _AddGoalPageState extends State<AddGoalPage> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: Color(selectedColor),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0x3DFFFFFF), width: 2),
                       ),
                     ),
                     const SizedBox(width: 12),
                     const Text('Pilih Warna', style: TextStyle(fontSize: 16)),
                     const Spacer(),
-                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                   ],
                 ),
               ),
@@ -225,9 +220,9 @@ class _AddGoalPageState extends State<AddGoalPage> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF353535)),
+                  color: const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF38383A)),
                 ),
                 child: Row(
                   children: [
@@ -239,13 +234,13 @@ class _AddGoalPageState extends State<AddGoalPage> {
                           : 'Pilih tanggal target',
                       style: TextStyle(
                         fontSize: 16,
-                        color: selectedDeadline != null ? const Color(0xFFFFFFFF) : const Color(0xFFB9B9B9),
+                        color: selectedDeadline != null ? const Color(0xFFFFFFFF) : const Color(0xFFA1A1A6),
                       ),
                     ),
                     const Spacer(),
                     if (selectedDeadline != null)
                       IconButton(
-                        icon: const Icon(Icons.clear, size: 20, color: const Color(0xFFB9B9B9)),
+                        icon: const Icon(Icons.clear, size: 20, color: const Color(0xFFA1A1A6)),
                         onPressed: () => setState(() => selectedDeadline = null),
                       ),
                   ],
@@ -264,10 +259,10 @@ class _AddGoalPageState extends State<AddGoalPage> {
               decoration: InputDecoration(
                 hintText: 'Tambahkan catatan atau motivasi...',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 filled: true,
-                fillColor: const Color(0xFF212121),
+                fillColor: const Color(0xFF1C1C1E),
               ),
             ),
             
@@ -284,7 +279,7 @@ class _AddGoalPageState extends State<AddGoalPage> {
                 child: Text(
                   widget.initialGoal != null ? AppStrings.saveChanges : 'Buat Target',
                   style: const TextStyle(
-                    color: const Color(0xFF0B0B0B),
+                    color: const Color(0xFF000000),
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
@@ -301,7 +296,7 @@ class _AddGoalPageState extends State<AddGoalPage> {
     return Text(
       title,
       style: TextStyle(
-        color: const Color(0xFFB9B9B9),
+        color: const Color(0xFFA1A1A6),
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),

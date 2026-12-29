@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'services/database_service.dart';
@@ -20,7 +19,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: const Text('Export & Import Data', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -58,7 +57,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFFEF4444).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.3)),
               ),
               child: Row(
@@ -68,7 +67,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
                   Expanded(
                     child: Text(
                       'Import data akan menghapus semua data yang ada saat ini!',
-                      style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 13),
+                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 13),
                     ),
                   ),
                 ],
@@ -99,8 +98,8 @@ class _ExportImportPageState extends State<ExportImportPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF212121),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +110,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: buttonColor.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(icon, color: buttonColor, size: 28),
               ),
@@ -131,7 +130,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 13),
+                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 13),
                     ),
                   ],
                 ),
@@ -149,7 +148,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
               child: Text(
                 buttonText,
                 style: const TextStyle(
-                  color: const Color(0xFF0B0B0B),
+                  color: const Color(0xFF000000),
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -166,8 +165,8 @@ class _ExportImportPageState extends State<ExportImportPage> {
     final exportOption = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Export Data', style: TextStyle(color: const Color(0xFFFFFFFF))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -175,12 +174,12 @@ class _ExportImportPageState extends State<ExportImportPage> {
           children: [
             const Text(
               'Export semua data kamu sebagai file backup JSON.',
-              style: TextStyle(color: const Color(0xFFB9B9B9)),
+              style: TextStyle(color: const Color(0xFFA1A1A6)),
             ),
             const SizedBox(height: 16),
             Text(
               'Data yang akan di-export:',
-              style: TextStyle(color: const Color(0xFFB9B9B9), fontWeight: FontWeight.bold),
+              style: TextStyle(color: const Color(0xFFA1A1A6), fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             ...[
@@ -191,14 +190,14 @@ class _ExportImportPageState extends State<ExportImportPage> {
               '• Goals',
             ].map((item) => Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 4),
-              child: Text(item, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 13)),
+              child: Text(item, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 13)),
             )),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFAFCBEE).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
               ),
               child: Row(
@@ -208,7 +207,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
                   Expanded(
                     child: Text(
                       'Lokasi: Download/',
-                      style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 12),
+                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12),
                     ),
                   ),
                 ],
@@ -219,7 +218,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'share'),
@@ -231,7 +230,7 @@ class _ExportImportPageState extends State<ExportImportPage> {
               backgroundColor: const Color(0xFFAFCBEE)),
             child: const Text(
               'Export',
-              style: TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold),
+              style: TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -361,18 +360,18 @@ class _ExportImportPageState extends State<ExportImportPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
+        backgroundColor: const Color(0xFF1C1C1E),
         title: const Text('Konfirmasi Import', style: TextStyle(color: const Color(0xFFFFFFFF))),
         content: const Text(
           'Import data akan MENGHAPUS SEMUA DATA yang ada saat ini dan menggantinya dengan data dari file backup.\n\n'
           'Pastikan kamu sudah export data terbaru sebelum melanjutkan!\n\n'
           'Lanjutkan import?',
-          style: TextStyle(color: const Color(0xFFB9B9B9), height: 1.5),
+          style: TextStyle(color: const Color(0xFFA1A1A6), height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: const Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

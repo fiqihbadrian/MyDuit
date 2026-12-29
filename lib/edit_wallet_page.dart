@@ -67,7 +67,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: Text(AppStrings.editWallet, style: const TextStyle(fontWeight: FontWeight.bold)),
         leading: IconButton(
@@ -86,7 +86,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: Color(selectedColor).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                   IconData(selectedIcon, fontFamily: 'MaterialIcons'),
@@ -99,13 +99,13 @@ class _EditWalletPageState extends State<EditWalletPage> {
             const SizedBox(height: 32),
             
             // Name
-            Text(AppStrings.walletName, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(AppStrings.walletName, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: TextField(
                 controller: nameController,
@@ -119,13 +119,13 @@ class _EditWalletPageState extends State<EditWalletPage> {
             const SizedBox(height: 24),
             
             // Balance
-            Text(AppStrings.initialBalance, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(AppStrings.initialBalance, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF212121),
-                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xFF1C1C1E),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: TextField(
                 controller: balanceController,
@@ -145,7 +145,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
             const SizedBox(height: 24),
             
             // Icon Picker
-            Text(AppStrings.icon, style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(AppStrings.icon, style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             GestureDetector(
               onTap: () async {
@@ -160,9 +160,9 @@ class _EditWalletPageState extends State<EditWalletPage> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF212121),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF353535)),
+                  color: const Color(0xFF1C1C1E),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF38383A)),
                 ),
                 child: Row(
                   children: [
@@ -170,7 +170,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Color(selectedColor).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         IconData(selectedIcon, fontFamily: 'MaterialIcons'),
@@ -181,7 +181,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
                     const SizedBox(width: 12),
                     const Text('Pilih Icon', style: TextStyle(color: const Color(0xFFFFFFFF))),
                     const Spacer(),
-                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFB9B9B9)),
+                    Icon(Icons.arrow_forward_ios, size: 16, color: const Color(0xFFA1A1A6)),
                   ],
                 ),
               ),
@@ -231,7 +231,7 @@ class _EditWalletPageState extends State<EditWalletPage> {
                   padding: const EdgeInsets.symmetric(vertical: 16)),
                 child: Text(
                   AppStrings.saveChanges,
-                  style: const TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ),
@@ -279,14 +279,14 @@ class _EditWalletPageState extends State<EditWalletPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF212121),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1C1C1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Hapus Wallet?'),
         content: Text('Apakah kamu yakin ingin menghapus wallet "${nameController.text}"? Transaksi terkait akan tetap ada.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Batal', style: TextStyle(color: const Color(0xFFB9B9B9))),
+            child: Text('Batal', style: TextStyle(color: const Color(0xFFA1A1A6))),
           ),
           TextButton(
             onPressed: () async {

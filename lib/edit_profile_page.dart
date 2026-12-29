@@ -91,7 +91,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             Center(
               child: InteractiveViewer(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   child: Image.file(
                     File(photoToShow),
                     fit: BoxFit.contain,
@@ -116,7 +116,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0B0B),
+      backgroundColor: const Color(0xFF000000),
       appBar: AppBar(
         title: const Text('Edit Profil', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
@@ -135,7 +135,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       height: 140,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF212121),
+                        color: const Color(0xFF1C1C1E),
                         image: (_tempPhotoPath ?? _photoPath) != null
                             ? DecorationImage(
                                 image: FileImage(File(_tempPhotoPath ?? _photoPath!)),
@@ -163,7 +163,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           color: Color(0xFFAFCBEE),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.camera_alt, size: 20, color: const Color(0xFF0B0B0B)),
+                        child: const Icon(Icons.camera_alt, size: 20, color: const Color(0xFF000000)),
                       ),
                     ),
                   ),
@@ -212,7 +212,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   padding: const EdgeInsets.symmetric(vertical: 16)),
                 child: const Text(
                   'Simpan Perubahan',
-                  style: TextStyle(color: const Color(0xFF0B0B0B), fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ),
@@ -233,21 +233,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
       children: [
         Text(
           label,
-          style: TextStyle(color: const Color(0xFFB9B9B9), fontSize: 14, fontWeight: FontWeight.w600),
+          style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 14, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: const Color(0xFF212121),
-            borderRadius: BorderRadius.circular(12),
+            color: const Color(0xFF1C1C1E),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
             decoration: InputDecoration(
               border: InputBorder.none,
-              prefixIcon: Icon(icon, color: const Color(0xFFB9B9B9)),
+              prefixIcon: Icon(icon, color: const Color(0xFFA1A1A6)),
               hintText: 'Masukkan $label',
             ),
           ),

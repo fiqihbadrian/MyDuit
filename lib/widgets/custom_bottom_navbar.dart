@@ -23,26 +23,44 @@ class CustomBottomNavBar extends StatelessWidget {
     Icons.more_horiz_rounded,
   ];
 
+  static const List<String> _labels = <String>[
+    'Home',
+    'Minggu',
+    'Analytics',
+    'Wallet',
+    'Goals',
+    'More',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: SanitySpacing.md,
-        vertical: SanitySpacing.md,
+      margin: const EdgeInsets.fromLTRB(
+        SanitySpacing.md,
+        SanitySpacing.xs,
+        SanitySpacing.md,
+        SanitySpacing.sm,
       ),
       decoration: BoxDecoration(
         color: SanityColors.surfaceCard,
-        borderRadius: SanityRadius.fullAll,
-        border: Border.all(color: SanityColors.hairline, width: 1),
+        borderRadius: SanityRadius.lgAll,
+        border: Border.all(color: SanityColors.dividerDark, width: 0.8),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 20,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: ClipRRect(
-        borderRadius: SanityRadius.fullAll,
+        borderRadius: SanityRadius.lgAll,
         child: SizedBox(
-          height: 60,
+          height: 62,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              for (var i = 0; i < _icons.length; i++) _buildNavItem(i, _icons[i]),
+              for (var i = 0; i < _icons.length; i++)
+                _buildNavItem(i, _icons[i], _labels[i]),
             ],
           ),
         ),
@@ -50,7 +68,7 @@ class CustomBottomNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon) {
+  Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
 
     return Expanded(
@@ -59,27 +77,49 @@ class CustomBottomNavBar extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: isSelected,
+          label: label,
           child: GestureDetector(
             onTap: () => onTap(index),
             behavior: HitTestBehavior.opaque,
-            child: Center(
-              child: AnimatedContainer(
-                duration: SanityMotion.normal,
-                curve: Curves.easeInOut,
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color:
-                      isSelected ? SanityColors.secondary : Colors.transparent,
-                  borderRadius: SanityRadius.fullAll,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: SanityMotion.fast,
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? SanityColors.primary.withOpacity(0.14)
+                        : Colors.transparent,
+                    borderRadius: SanityRadius.fullAll,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isSelected
+                        ? SanityColors.primary
+                        : SanityColors.stone,
+                    size: 21,
+                  ),
                 ),
-                child: Icon(
-                  icon,
-                  color:
-                      isSelected ? SanityColors.onPrimary : SanityColors.stone,
-                  size: 21,
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isSelected
+                        ? SanityColors.primary
+                        : SanityColors.stone,
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    height: 1.1,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
