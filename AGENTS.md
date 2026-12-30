@@ -154,7 +154,7 @@ Selesai upload, **verifikasi** `size` + `digest` cocok lalu `curl -sL` URL
 `starter` = rusak, hapus lewat
 `DELETE /repos/.../releases/assets/<id>` (bukan `/releases/<id>/assets/<id>`).
 
-Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`, `v1.0.11`.
+Riwayat release: `v1.0.0` … `v1.0.4`, `v1.0.9`, `v1.0.10`, `v1.0.11`, `v1.0.12`, `v1.0.13`, `v1.0.14`, `v1.0.15`.
 
 > **PENTING — keystore release hilang.** `android/key.properties` + file `.jks`
 > tidak ada di mesin ini dan tidak pernah ter-commit (gitignored). Akibatnya
@@ -441,3 +441,41 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 ### Release v1.0.14
 - APK: `MyUang-1.0.14.apk` (64.559.721 bytes), sha256 `16aedd42dcfec5f93e81cf5157913d6c179f0c0bd5298b3bf72935f8e7f92a93`.
 - Release id `504366407`, asset id `973419902`, tag `v1.0.14`, commit code `11a26f3`, docs `a8b7db1`.
+
+## 12. v1.0.15 — ikon kategori/dompet bisa diatur AI & user + text box menyatu
+
+- **Katalog ikon lengkap**: `assets/material_icons.json` (2231 ikon Material
+  dasar, `{nama: codePoint}`) dihasilkan dari `icons.dart` Flutter 3.38.5.
+  `lib/services/icon_catalog.dart` (`IconCatalog`) memuatnya via `rootBundle`
+  dan menyediakan `ensureLoaded()`, `lookup(raw)`, `search(query)`,
+  `nameForCodePoint`, `codePointForName`, `resolve(...)`. Input bisa int
+  codePoint, hex `0x...`, nama Material, `Icons.nama`, atau alias Indonesia
+  (`kopi`→`local_cafe`, `makan`→`restaurant`, `dompet`→`account_balance_wallet`,
+  `investasi`→`trending_up`, `roket`→`rocket`, dll).
+- **AI bisa ganti/tambah ikon**: `ai_actions.dart` menerima argumen `icon`
+  (atau `iconName`/`ikon`/`simbol`/`iconCodePoint`) di `add_category`,
+  `update_category`, `add_wallet`, `update_wallet`; `update_*` cukup kirim
+  `changes: {"icon":"..."}`. Nilai disimpan tetap sebagai int codePoint di
+  Hive. Preview Setuju/Tolak menampilkan `ikon: <nama>`. `ai_service.dart`
+  memberi aturan + menampilkan nama ikon kategori/dompet di konteks.
+- **Picker ikon**: `lib/widgets/icon_picker.dart` sekarang punya kolom cari,
+  daftar "Semua (2231)" dari katalog + tetap ada ikon populer; dipakai di
+  kategori, dompet, dan goal. Tidak perlu ubah skema Hive.
+- **Text box menyatu**: composer chat AI (`ai_chat_page.dart`) dan input kartu
+  AI tab Minggu (`weekly_page.dart`) kini satu container pill dengan tombol
+  kirim di dalamnya (field `InputBorder.none`, tidak ada kotak terpisah).
+- **Versi terpusat**: `lib/services/app_version.dart` (`kAppVersion = '1.0.15'`,
+  `kAppVersionLabel = 'v1.0.15'`) dipakai di More ("Versi 1.0.15"), About,
+  dan metadata export/backup (termasuk `database_service.dart` &
+  `google_drive_service.dart`). `pubspec.yaml` `1.0.15+15`.
+- **Verifikasi**: `flutter analyze --no-pub lib` 0 error/0 warning (200 info);
+  `flutter test` 18 passed (termasuk `test/icon_catalog_test.dart`: katalog,
+  alias, search, resolve, dan AI add/update ikon kategori/dompet). Emulator
+  rilis: More menampilkan `Versi 1.0.15`, picker `Semua (2231)` + cari
+  `rocket` → 2 hasil (`rocket`, `rocket launch`), AI chat "Ganti ikon kategori
+  Jajan jadi rocket" → kartu `Ubah kategori Jajan · ikon: rocket_launch` →
+  Setuju → `Kategori Jajan diperbarui.`
+
+### Release v1.0.15
+- APK: `MyUang-1.0.15.apk` (64.608.895 bytes), sha256 `e51a25466f57ad23e6a218e602a272a16631705ade2337c95c38737e29d8252a`.
+- Tag `v1.0.15`.
