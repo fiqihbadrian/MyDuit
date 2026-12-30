@@ -367,3 +367,59 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 ### Release v1.0.12
 - APK: `MyUang-1.0.12.apk` (64.494.185 bytes), sha256 `0960ea44e3624dae4520a7b0ceb3ea32aa8c14865772147df06f0bd179871cb4`.
 - Release id `503373183`, asset id `969136732`, tag `v1.0.12`, commit `0bad3d1`.
+
+## 10. v1.0.13 — AI jalan di background, tab Minggu, ikon AI, bubble full width
+
+### AI chat controller
+- `lib/services/ai_chat_controller.dart`: singleton `AiChatController.instance`
+  (`ChangeNotifier`) — state chat (`messages`, `isSending`, `isBusyAction`,
+  `hasUnread`, `initialized`, `iconIndex`, `_chatOpen`) hidup di luar halaman.
+- `init()` dipanggil di `main()` sebelum `runApp` (timeout 3 dtk). Request AI
+  tetap jalan walau user keluar dari `AiChatPage`; `setChatOpen(true/false)` di
+  init/dispose halaman. Saat jawaban selesai ketika chat tidak terbuka,
+  `hasUnread = true`.
+- `send`, `approve`, `reject`, `clearHistory`, `setIconIndex`, `_persist`
+  dipindah ke controller. Halaman chat hanya listen + render.
+- 8 ikon AI: `auto_awesome_rounded`, `smart_toy_rounded`,
+  `psychology_alt_rounded`, `assistant_rounded`, `chat_bubble_rounded`,
+  `bolt_rounded`, `stars_rounded`, `emoji_objects_rounded`; label
+  Kilau/Robot/Otak/Asisten/Obrolan/Kilat/Bintang/Ide; prefs `ai_icon_index`.
+- `lib/widgets/ai_icon_picker.dart`: bottom sheet picker dipakai di app bar
+  chat dan menu More → "Ikon Asisten AI".
+
+### Main / FAB
+- `main.dart` listen ke controller: FAB extended "AI berpikir..." + spinner
+  saat `thinking`, "AI sudah menjawab" saat `hasUnread`, selain itu FAB bulat
+  ikon pilihan user (`controller.icon`).
+
+### Tab Minggu
+- `weekly_page.dart`: kartu "Asisten AI · Minggu Ini" berisi ringkasan lokal
+  (sisa bebas, hari tersisa, kategori terbesar), status chip
+  (AI sedang berpikir / AI sudah menjawab / perlu persetujuan / siap bantu),
+  input tanya + tombol kirim, quick chip "Ringkas minggu ini" dan
+  "Cara nabung minggu ini", tombol "Lihat jawaban"/"Buka chat".
+  Kirim lewat controller; bisa pindah tab saat AI berpikir.
+
+### Bubble chat
+- Bubble user & AI `width: double.infinity` dalam padding 14 kiri-kanan;
+  kartu proposal juga full width (sebelumnya bubble menyempit mengikuti isi).
+
+### Google Drive menu dihapus
+- Entry "Hubungkan ke Google Drive" + `lib/google_drive_settings_page.dart`
+  dihapus. Semua sinkron lewat menu "Akun Google" di More:
+  dialog Sinkronkan sekarang → `GoogleDriveService.signIn()`/`onSignedInSync()`
+  + `SharedSync.syncOrThrow()`; putuskan → `GoogleDriveService.signOut()` +
+  `SharedSync.disconnectGoogle()`; link akun → auto Drive sign-in.
+- `googleConnectBody` menjelaskan sinkron otomatis semua data.
+
+### Verifikasi
+- `flutter analyze --no-pub lib`: 0 error, 0 warning (199 info).
+- `flutter test`: 13 passed.
+- Emulator: kirim dari tab Minggu → pindah Home → FAB "AI berpikir..." lalu
+  "AI sudah menjawab"; kartu Minggu menampilkan "AI sudah menjawab" +
+  "Lihat jawaban"; bubble chat bounds 37..1043 (full width); picker ikon
+  tersimpan; More tidak lagi memuat menu Drive.
+
+### Release v1.0.13
+- APK: `MyUang-1.0.13.apk` (64.559.721 bytes), sha256 `41057b14f98a3b511f4884d7eb09a0c793a955f84a17c688247731bd74d81425`.
+- Tag `v1.0.13`.
