@@ -423,3 +423,21 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 ### Release v1.0.13
 - APK: `MyUang-1.0.13.apk` (64.559.721 bytes), sha256 `41057b14f98a3b511f4884d7eb09a0c793a955f84a17c688247731bd74d81425`.
 - Release id `503392392`, asset id `969232570`, tag `v1.0.13`, commit code `592bb6c`, docs `16b2251`.
+
+## 11. v1.0.14 — bubble chat gaya WhatsApp
+
+- `ai_chat_page.dart`: bubble user `Align(centerRight)`, bubble AI
+  `Align(centerLeft)`; keduanya `ConstrainedBox(maxWidth: lebar layar * 0.78)`
+  dan tanpa `width: double.infinity` sehingga membungkus isi seperti WA.
+- Sudut bubble: user `bottomRight` 4, AI `bottomLeft` 4, sisi lain 16.
+  Padding list 12 kiri/kanan. `_buildTyping` ikut kiri dan menyempit.
+- Kartu proposal aksi tetap di kiri, maksimal 78% layar; teks + kartu dalam
+  satu kolom.
+- Catatan: `uiautomator` melaporkan bounds node teks selebar parent; verifikasi
+  visual pakai screenshot (`adb exec-out screencap`): bubble user kanan
+  x≈681–1047 (pendek) / 396–1047 (panjang), bubble AI kiri x≈36–870.
+- `flutter analyze --no-pub lib`: 0 error, 0 warning. `flutter test`: 13 passed.
+
+### Release v1.0.14
+- APK: `MyUang-1.0.14.apk` (64.559.721 bytes), sha256 `16aedd42dcfec5f93e81cf5157913d6c179f0c0bd5298b3bf72935f8e7f92a93`.
+- Tag `v1.0.14`.
