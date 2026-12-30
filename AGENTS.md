@@ -363,3 +363,7 @@ Release signing asli tetap utuh kalau `key.properties` ada.
   tertunda masih bisa muncul lagi karena merge bersifat union; upload lokal
   (dirty) menimpa remote sehingga hapus dari satu perangkat tersebar saat
   perangkat lain bersih.
+
+### Release v1.0.12
+- APK: `MyUang-1.0.12.apk` (64.494.185 bytes), sha256 `0960ea44e3624dae4520a7b0ceb3ea32aa8c14865772147df06f0bd179871cb4`.
+- Release id `503373183`, asset id `969136732`, tag `v1.0.12`, commit `0bad3d1`.
