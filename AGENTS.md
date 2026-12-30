@@ -440,4 +440,4 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 
 ### Release v1.0.14
 - APK: `MyUang-1.0.14.apk` (64.559.721 bytes), sha256 `16aedd42dcfec5f93e81cf5157913d6c179f0c0bd5298b3bf72935f8e7f92a93`.
-- Tag `v1.0.14`.
+- Release id `504366407`, asset id `973419902`, tag `v1.0.14`, commit code `11a26f3`, docs `a8b7db1`.
