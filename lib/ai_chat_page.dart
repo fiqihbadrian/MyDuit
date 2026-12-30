@@ -176,7 +176,7 @@ class _AiChatPageState extends State<AiChatPage> {
                 ? _buildWelcome()
                 : ListView.builder(
                     controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
                     itemCount:
                         controller.messages.length + (controller.thinking ? 1 : 0),
                     itemBuilder: (context, i) {
@@ -260,30 +260,36 @@ class _AiChatPageState extends State<AiChatPage> {
   Widget _buildTyping() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: SanityColors.surfaceCard,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: SanityColors.dividerDark),
-        ),
-        child: Row(
-          children: [
-            Icon(_controller.icon, size: 16, color: SanityColors.primary),
-            const SizedBox(width: 8),
-            const SizedBox(
-              width: 13,
-              height: 13,
-              child: CircularProgressIndicator(
-                  strokeWidth: 2, color: SanityColors.primary),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: SanityColors.surfaceCard,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(4),
+              bottomRight: Radius.circular(16),
             ),
-            const SizedBox(width: 9),
-            const Expanded(
-              child: Text('AI sedang berpikir...',
+            border: Border.all(color: SanityColors.dividerDark),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(_controller.icon, size: 16, color: SanityColors.primary),
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 13,
+                height: 13,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: SanityColors.primary),
+              ),
+              const SizedBox(width: 9),
+              const Text('AI sedang berpikir...',
                   style: TextStyle(color: SanityColors.body, fontSize: 12.5)),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -291,22 +297,34 @@ class _AiChatPageState extends State<AiChatPage> {
 
   Widget _buildMessage(AiMessage m) {
     final isUser = m.role == 'user';
+    final maxBubble = MediaQuery.sizeOf(context).width * 0.78;
     if (isUser) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          decoration: BoxDecoration(
-            color: SanityColors.primary,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            m.text,
-            style: const TextStyle(
-              color: SanityColors.onPrimary,
-              fontSize: 13.5,
-              height: 1.35,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxBubble),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(
+                color: SanityColors.primary,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(4),
+                ),
+              ),
+              child: Text(
+                m.text,
+                style: const TextStyle(
+                  color: SanityColors.onPrimary,
+                  fontSize: 13.5,
+                  height: 1.35,
+                ),
+              ),
             ),
           ),
         ),
@@ -315,32 +333,44 @@ class _AiChatPageState extends State<AiChatPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (m.text.trim().isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(
-                color: SanityColors.surfaceCard,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: SanityColors.dividerDark),
-              ),
-              child: Text(
-                m.text,
-                style: const TextStyle(
-                  color: SanityColors.ink,
-                  fontSize: 13.5,
-                  height: 1.4,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxBubble),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (m.text.trim().isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: SanityColors.surfaceCard,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      topRight: Radius.circular(16),
+                      bottomLeft: Radius.circular(4),
+                      bottomRight: Radius.circular(16),
+                    ),
+                    border: Border.all(color: SanityColors.dividerDark),
+                  ),
+                  child: Text(
+                    m.text,
+                    style: const TextStyle(
+                      color: SanityColors.ink,
+                      fontSize: 13.5,
+                      height: 1.4,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          if (m.actions.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _buildProposalCard(m),
-          ],
-        ],
+              if (m.actions.isNotEmpty) ...[
+                if (m.text.trim().isNotEmpty) const SizedBox(height: 8),
+                _buildProposalCard(m),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

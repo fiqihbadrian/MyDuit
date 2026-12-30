@@ -228,7 +228,7 @@ class _MorePageState extends State<MorePage> {
                 context,
                 MaterialPageRoute(builder: (context) => const AboutPage()),
               );
-            }, trailing: 'v1.0.13'),
+            }, trailing: 'v1.0.14'),
             _buildMenuItem(Icons.privacy_tip_outlined, AppStrings.privacyPolicy, () {
               Navigator.push(
                 context,
