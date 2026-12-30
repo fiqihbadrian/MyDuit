@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'database_service.dart';
+import 'cloud_sync_hook.dart';
 
 /// Satu target tabungan yang dipakai bareng dua orang.
 class SharedGoal {
@@ -413,10 +414,12 @@ class SharedLedger {
 
   static Future<void> saveGoal(SharedGoal g) async {
     await _goals.put(g.id, g.toMap());
+    CloudSyncHook.markDirty();
   }
 
   static Future<void> saveMember(SharedMember m) async {
     await _members.put('${m.goalId}::${m.userId}', m.toMap());
+    CloudSyncHook.markDirty();
   }
 
   /// Catat setoran/penarikan lokal. Langsung `dirty` supaya ikut terkirim
@@ -439,6 +442,7 @@ class SharedLedger {
       dirty: true,
     );
     await _entries.put(entry.id, entry.toMap());
+    CloudSyncHook.markDirty();
     return entry;
   }
 
@@ -449,6 +453,7 @@ class SharedLedger {
       final e = SharedEntry.fromMap(Map<String, dynamic>.from(raw as Map));
       await _entries.put(id, e.copyWith(dirty: false).toMap());
     }
+    CloudSyncHook.markDirty();
   }
 
   static Future<void> deleteGoal(String goalId) async {
@@ -459,6 +464,7 @@ class SharedLedger {
     for (final e in entries(goalId)) {
       await _entries.delete(e.id);
     }
+    CloudSyncHook.markDirty();
   }
 
   // ------------------------------------------------------------- merge

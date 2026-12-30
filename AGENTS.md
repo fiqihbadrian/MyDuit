@@ -306,3 +306,60 @@ Release signing asli tetap utuh kalau `key.properties` ada.
 - **Jangan** download ulang dari nol kalau file sudah ada.
 - Tidak suka menunggu lama / eksplorasi bertele-tele. Kerjakan langsung, laporkan hasil.
 - Ingin **lihat hasil cepat** → pakai hot reload (`dev.py`), bukan rebuild.
+
+---
+
+## 9. v1.0.12 — AI action fix + sinkron Google semua data
+
+### Bug AI action
+- Gejala: kartu "sudah disetujui" tapi data tidak berubah; error
+  `type 'String' is not a subtype of type 'Map<String, Object>?' of 'other'`.
+- Penyebab: balasan model kadang memberi `args`/`arguments` berupa **string JSON**
+  atau bentuk bersarang (`function`, map berkunci nama tool), sementara parser
+  lama memaksa `whereType<Map>()` / cast ketat.
+- Fix:
+  - `AiAction.tryParse` + `_parseArgsValue` menerima Map, string JSON, JSON
+    terbungkus teks, `key=value`, bentuk OpenAI `function`, bentuk `{tool:{...}}`.
+  - `AiAction.fromMap` menormalisasi key & nested map; argumen `type`/`name`
+    hanya dianggap nama tool kalau memang cocok `knownTools`, sisanya jadi args.
+  - `AiService._parseReply` menerima `actions` berupa Map/String/List.
+  - `AiMessage.fromMap` / `loadHistory` melewati satu baris rusak tanpa
+    membuang seluruh riwayat; `saveHistory` gagal tidak membatalkan aksi.
+  - `_approve` di `ai_chat_page.dart`: kalau semua `Gagal...` → status
+    `rejected` (tidak lagi pura-pura "Sudah disetujui"); hasil error
+    ditampilkan di kartu.
+- Test: `test/ai_action_test.dart` ditambah 4 kasus (args string JSON,
+  objek function OpenAI, map berkunci tool, arg String).
+
+### Sinkron Google (semua data)
+- `lib/services/cloud_sync_hook.dart`: hook `CloudSyncHook.onDirty` dipanggil
+  `DatabaseService` + `SharedLedger` di setiap mutasi.
+- `lib/services/database_service.dart`:
+  - `_asMap`/`_mapList` toleran Map atau string JSON, skip baris rusak.
+  - `exportAllData()` v1.0.12: profil, wallets, categories, transactions,
+    goals, budgets, sharedGoals/Members/Entries, pendingNotifs, aiMessages.
+  - `importAllData()` (restore penuh) & `mergeAllData()` (gabung per id,
+    `updatedAt` terbaru menang) + `isFreshLocal()`.
+  - Key identitas `sharedUserId/sharedLabel/sharedEmail` dipertahankan saat
+    import/restore.
+  - Semua mutasi menambah `updatedAt`/`createdAt` dan memanggil `markDirty`.
+- `lib/services/google_drive_service.dart`: rewrite total:
+  - `initialize(prefetch: true)` di `main()` sebelum `runApp`.
+  - upload JSON semua data + `prefs` non-rahasia (PIN/security tidak ikut).
+  - `signIn()`: seed nama/email dari akun Google → `onSignedInSync()`:
+    HP kosong (`isFreshLocal`) → restore; ada data lokal → merge lalu backup.
+  - `syncOnStart()`: tanpa backup → backup; ada perubahan lokal → merge/backup;
+    remote lebih baru & lokal bersih → restore penuh.
+  - auto-backup debounce 2 detik saat `CloudSyncHook.markDirty`.
+  - `getLastBackupTime()` baca modifiedTime file Drive.
+- `google_drive_settings_page.dart`: teks Indonesia, tombol **Sinkronkan
+  sekarang** (`onSignedInSync`), cadangkan, pulihkan, putuskan.
+- `more_page.dart`: menghubungkan **Akun Google** (Supabase shared) sekarang
+  otomatis lanjut `GoogleDriveService.signIn()` untuk sinkron semua data;
+  subtitle menu Google Drive menjelaskan cakupannya.
+- `app_strings.dart`: teks googleAccountHint/googleConnectBody menyebut
+  sinkron semua data.
+- Catatan: penghapusan item saat dua perangkat sama-sama punya perubahan
+  tertunda masih bisa muncul lagi karena merge bersifat union; upload lokal
+  (dirty) menimpa remote sehingga hapus dari satu perangkat tersebar saat
+  perangkat lain bersih.

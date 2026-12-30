@@ -233,15 +233,16 @@ class AppStrings {
 
   // Akun Google (opsional, di halaman Profil)
   static String get googleAccount => _get('Google account', 'Akun Google');
-  static String get googleAccountHint => _get('Optional — shared savings follow your Google account.',
-      'Opsional — tabungan bareng ikut akun Google kamu.');
+  static String get googleAccountHint => _get(
+      'Optional — sync shared savings and all data with Google.',
+      'Opsional — sinkron tabungan bareng & semua data dengan Google.');
   static String get googleConnected => _get('Connected', 'Terhubung');
   static String get googleConnectFailed =>
       _get('Could not connect Google. Try again.', 'Gagal menghubungkan Google. Coba lagi.');
   static String get googleConnectTitle => _get('Connect Google account', 'Hubungkan akun Google');
   static String get googleConnectBody =>
-      _get('Signing in with Google keeps your shared savings synced with that account.',
-          'Masuk dengan Google bikin tabungan bareng ikut akun itu — bisa dibuka dari HP lain.');
+      _get('Signing in with Google syncs shared savings and all your data (profile, wallets, income, savings goals) with that account. Allow Google Drive when asked so every change syncs automatically.',
+          'Masuk dengan Google membuat tabungan bareng dan semua data (profil, dompet, pemasukan, target tabungan) ikut akun itu. Izinkan Google Drive saat diminta supaya setiap perubahan tersinkron otomatis.');
   static String get googleConnectButton => _get('Connect', 'Hubungkan');
   static String get googleSyncNow => _get('Sync now', 'Sinkronkan sekarang');
   static String get googleDisconnect => _get('Disconnect', 'Putuskan');

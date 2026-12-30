@@ -51,8 +51,8 @@ class AiMessage {
       text: (m['text'] ?? '').toString(),
       actions: rawActions is List
           ? rawActions
-              .whereType<Map>()
-              .map((e) => AiAction.fromMap(Map<String, dynamic>.from(e)))
+              .map((e) => AiAction.tryParse(e))
+              .whereType<AiAction>()
               .toList()
           : <AiAction>[],
       status: (m['status'] ?? 'none').toString(),
@@ -83,10 +83,16 @@ class AiService {
     final box = await DatabaseService.openAiChatBox();
     final raw = box.get(_messagesKey);
     if (raw is! List) return <AiMessage>[];
-    return raw
-        .whereType<Map>()
-        .map((e) => AiMessage.fromMap(Map<String, dynamic>.from(e)))
-        .toList();
+    final messages = <AiMessage>[];
+    for (final e in raw) {
+      if (e is! Map) continue;
+      try {
+        messages.add(AiMessage.fromMap(Map<String, dynamic>.from(e)));
+      } catch (_) {
+        // Lewati satu pesan lama yang rusak, jangan buang seluruh riwayat.
+      }
+    }
+    return messages;
   }
 
   static Future<void> saveHistory(List<AiMessage> messages) async {
@@ -94,7 +100,8 @@ class AiService {
     final trimmed = messages.length > 100
         ? messages.sublist(messages.length - 100)
         : messages;
-    await box.put(_messagesKey, trimmed.map((m) => m.toMap()).toList());
+    final payload = trimmed.map((m) => m.toMap()).toList();
+    await box.put(_messagesKey, payload);
   }
 
   static Future<void> clearHistory() async {
@@ -395,13 +402,45 @@ ATURAN WAJIB:
           map['aksi'] ??
           map['action'] ??
           map['tools'];
-      if (rawActions is Map) rawActions = [rawActions];
+      if (rawActions is String) {
+        try {
+          rawActions = jsonDecode(rawActions);
+        } catch (_) {}
+      }
+      if (rawActions is Map) {
+        final asMap = Map<String, dynamic>.from(rawActions);
+        final keys = asMap.keys.map((k) => k.toString()).toSet();
+        final looksLikeSingle = keys.any((k) =>
+            k == 'tool' ||
+            k == 'action' ||
+            k == 'tool_name' ||
+            k == 'name' ||
+            k == 'arguments' ||
+            k == 'args');
+        if (!looksLikeSingle && asMap.isNotEmpty &&
+            keys.every(AiAction.knownTools.contains)) {
+          rawActions = [
+            for (final e in asMap.entries)
+              {'tool': e.key.toString(), 'args': e.value}
+          ];
+        } else if (!looksLikeSingle && asMap.length == 1) {
+          final onlyKey = asMap.keys.first.toString();
+          if (AiAction.knownTools.contains(onlyKey)) {
+            rawActions = [
+              {'tool': onlyKey, 'args': asMap[onlyKey]}
+            ];
+          } else {
+            rawActions = [asMap];
+          }
+        } else {
+          rawActions = [asMap];
+        }
+      }
       final actions = <AiAction>[];
       if (rawActions is List) {
         for (final a in rawActions) {
-          if (a is! Map) continue;
-          final act = AiAction.fromMap(Map<String, dynamic>.from(a));
-          if (act.tool.isNotEmpty) actions.add(act);
+          final act = AiAction.tryParse(a);
+          if (act != null && act.tool.isNotEmpty) actions.add(act);
         }
       }
       return AiReply(

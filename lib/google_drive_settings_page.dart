@@ -58,7 +58,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Successfully connected to Google Drive'),
+            content: Text('Google Drive terhubung & semua data tersinkron'),
             backgroundColor: Color(0xFF19D600),
           ),
         );
@@ -67,7 +67,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Failed to connect to Google Drive'),
+            content: Text('Gagal menghubungkan Google Drive'),
             backgroundColor: Color(0xFFEF4444),
           ),
         );
@@ -82,16 +82,16 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
-        title: const Text('Disconnect Google Drive?'),
-        content: const Text('You will no longer receive automatic backups.'),
+        title: const Text('Putuskan Google Drive?'),
+        content: const Text('Data tidak lagi disinkronkan otomatis ke Google Drive.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Disconnect', style: TextStyle(color: Color(0xFFEF4444))),
+            child: const Text('Putuskan', style: TextStyle(color: Color(0xFFEF4444))),
           ),
         ],
       ),
@@ -112,11 +112,38 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Disconnected from Google Drive'),
+            content: Text('Google Drive diputuskan'),
           ),
         );
       }
     }
+  }
+
+  Future<void> _syncNow() async {
+    setState(() => _isLoading = true);
+    try {
+      await GoogleDriveService.onSignedInSync();
+      final lastBackup = await GoogleDriveService.getLastBackupTime();
+      if (mounted) {
+        setState(() => _lastBackupTime = lastBackup);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Semua data sudah disinkronkan'),
+            backgroundColor: Color(0xFF19D600),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sinkron gagal. Coba lagi.'),
+            backgroundColor: Color(0xFFEF4444),
+          ),
+        );
+      }
+    }
+    if (mounted) setState(() => _isLoading = false);
   }
 
   Future<void> _backupNow() async {
@@ -133,7 +160,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Backup successful'),
+            content: Text('Cadangan berhasil dibuat'),
             backgroundColor: Color(0xFF19D600),
           ),
         );
@@ -142,7 +169,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Backup failed'),
+            content: Text('Cadangan gagal dibuat'),
             backgroundColor: Color(0xFFEF4444),
           ),
         );
@@ -157,16 +184,16 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
-        title: const Text('Restore from Google Drive?'),
-        content: const Text('This will replace all current data with the backup. This action cannot be undone.'),
+        title: const Text('Pulihkan dari Google Drive?'),
+        content: const Text('Semua data di HP ini akan diganti dengan isi cadangan Google Drive. Tindakan ini tidak bisa dibatalkan.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore', style: TextStyle(color: Color(0xFFEF4444))),
+            child: const Text('Pulihkan', style: TextStyle(color: Color(0xFFEF4444))),
           ),
         ],
       ),
@@ -181,7 +208,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Restore successful. Please restart the app.'),
+              content: Text('Data berhasil dipulihkan. Tutup lalu buka lagi aplikasi agar semua tampilan diperbarui.'),
               backgroundColor: Color(0xFF19D600),
               duration: Duration(seconds: 3),
             ),
@@ -192,7 +219,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Restore failed. No backup found or error occurred.'),
+              content: Text('Gagal memulihkan. Belum ada cadangan atau terjadi kesalahan.'),
               backgroundColor: Color(0xFFEF4444),
             ),
           );
@@ -215,7 +242,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Google Drive Sync',
+          'Sinkron Google Drive',
           style: TextStyle(color: const Color(0xFFFFFFFF)),
         ),
       ),
@@ -242,7 +269,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          _isSignedIn ? 'Connected' : 'Not Connected',
+                          _isSignedIn ? 'Terhubung' : 'Belum terhubung',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -266,7 +293,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                             child: ElevatedButton.icon(
                               onPressed: _signIn,
                               icon: const Icon(Icons.login),
-                              label: const Text('Connect to Google Drive'),
+                              label: const Text('Hubungkan Google Drive'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFAFCBEE),
                                 foregroundColor: const Color(0xFF000000),
@@ -279,7 +306,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                             child: OutlinedButton.icon(
                               onPressed: _signOut,
                               icon: const Icon(Icons.logout),
-                              label: const Text('Disconnect'),
+                              label: const Text('Putuskan'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFFEF4444),
                                 side: const BorderSide(color: Color(0xFFEF4444)),
@@ -309,7 +336,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Last Backup',
+                                  'Cadangan terakhir',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: const Color(0xFFA1A1A6),
@@ -319,7 +346,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                                 Text(
                                   _lastBackupTime != null
                                       ? DateFormat('dd MMM yyyy, HH:mm').format(_lastBackupTime!)
-                                      : 'No backup yet',
+                                      : 'Belum ada cadangan',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -335,13 +362,32 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
 
                     const SizedBox(height: 16),
 
+                    // Sync Now Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _syncNow,
+                        icon: const Icon(Icons.sync),
+                        label: const Text('Sinkronkan sekarang'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFAFCBEE),
+                          foregroundColor: const Color(0xFF000000),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          )),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
                     // Backup Now Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: _backupNow,
                         icon: const Icon(Icons.backup),
-                        label: const Text('Backup Now'),
+                        label: const Text('Cadangkan sekarang'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF1C1C1E),
                           foregroundColor: const Color(0xFFAFCBEE),
@@ -361,7 +407,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                       child: ElevatedButton.icon(
                         onPressed: _restoreNow,
                         icon: const Icon(Icons.restore),
-                        label: const Text('Restore from Backup'),
+                        label: const Text('Pulihkan dari cadangan'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF1C1C1E),
                           foregroundColor: const Color(0xFF19D600),
@@ -396,7 +442,7 @@ class _GoogleDriveSettingsPageState extends State<GoogleDriveSettingsPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Your data is automatically backed up to Google Drive after every transaction. You can manually backup or restore anytime.',
+                              'Semua data otomatis tersinkron ke Google Drive setiap kali berubah: profil (nama, email, telepon), dompet, kategori, pemasukan & pengeluaran, target tabungan, anggaran, rencana mingguan, Tabungan Bareng, dan pengaturan aplikasi. PIN & pertanyaan keamanan tidak pernah diunggah.',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: const Color(0xFFA1A1A6),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import 'database_service.dart';
@@ -31,58 +33,202 @@ class AiAction {
     'update_profile',
   };
 
-  /// Toleran terhadap dua bentuk dari model:
-  /// - `{"tool":"add_wallet","args":{...}}` (bentuk yang diminta)
+  static dynamic _deepNormalize(dynamic v) {
+    if (v is Map) {
+      final out = <String, dynamic>{};
+      v.forEach((k, val) => out[k.toString()] = _deepNormalize(val));
+      return out;
+    }
+    if (v is List) return v.map(_deepNormalize).toList();
+    return v;
+  }
+
+  static Map<String, dynamic> _normalizeMap(Map m) {
+    final out = <String, dynamic>{};
+    m.forEach((k, v) => out[k.toString()] = _deepNormalize(v));
+    return out;
+  }
+
+  static Map<String, dynamic> _parseArgsValue(dynamic v) {
+    if (v is Map) return _normalizeMap(v);
+    if (v is String) {
+      final text = v.trim();
+      if (text.isEmpty) return <String, dynamic>{};
+      // Model kadang mengirim args sebagai string JSON.
+      try {
+        final decoded = jsonDecode(text);
+        if (decoded is Map) return _normalizeMap(decoded);
+      } catch (_) {}
+      // Atau bentuk sederhana "name=Gopay, balance=50000".
+      if (text.contains('=') && !text.startsWith('{')) {
+        final out = <String, dynamic>{};
+        for (final part in text.split(RegExp(r'[,;\n]'))) {
+          final i = part.indexOf('=');
+          if (i <= 0) continue;
+          final k = part.substring(0, i).trim();
+          var val = part.substring(i + 1).trim();
+          if (k.isEmpty || val.isEmpty) continue;
+          if ((val.startsWith('"') && val.endsWith('"')) ||
+              (val.startsWith("'") && val.endsWith("'"))) {
+            val = val.substring(1, val.length - 1);
+          }
+          out[k] = val;
+        }
+        return out;
+      }
+      // String JSON yang masih dibungkus teks lain.
+      final start = text.indexOf('{');
+      final end = text.lastIndexOf('}');
+      if (start >= 0 && end > start) {
+        try {
+          final decoded = jsonDecode(text.substring(start, end + 1));
+          if (decoded is Map) return _normalizeMap(decoded);
+        } catch (_) {}
+      }
+      return <String, dynamic>{};
+    }
+    return <String, dynamic>{};
+  }
+
+  /// Toleran terhadap berbagai bentuk balasan model:
+  /// - `{"tool":"add_wallet","args":{...}}`
+  /// - `{"tool":"add_wallet","arguments":"{...}"}` (args berupa string JSON)
+  /// - `{"name":"add_wallet","arguments":{...}}`
   /// - `{"type":"add_wallet","name":"Gopay",...}` (bentuk datar)
+  /// - `{"add_wallet":{...}}` (map berkunci nama tool)
+  static AiAction? tryParse(dynamic input) {
+    final raw = _parseArgsValue(input);
+    if (raw.isEmpty) return null;
+    final action = AiAction._fromNormalizedMap(raw);
+    return action.tool.isEmpty ? null : action;
+  }
+
   factory AiAction.fromMap(Map<String, dynamic> m) {
-    final raw = Map<String, dynamic>.from(m);
-    String tool = (raw['tool'] ??
-            raw['action'] ??
-            raw['tool_name'] ??
-            raw['function'] ??
-            raw['command'] ??
-            '')
-        .toString()
-        .trim();
+    final action = AiAction._fromNormalizedMap(_normalizeMap(m));
+    return AiAction(tool: action.tool, args: action.args);
+  }
+
+  factory AiAction._fromNormalizedMap(Map<String, dynamic> rawMap) {
+    final raw = Map<String, dynamic>.from(rawMap);
+
+    // Bentuk {"function":{"name":"add_wallet","arguments":{...}}}.
+    if (raw['function'] is Map) {
+      final fn = _normalizeMap(raw['function'] as Map);
+      final fnName = (fn['name'] ?? fn['tool'] ?? '').toString().trim();
+      if (knownTools.contains(fnName)) {
+        raw['tool'] = fnName;
+        raw.remove('function');
+        for (final k in ['arguments', 'args', 'parameters', 'params']) {
+          if (fn[k] != null && raw[k] == null) raw[k] = fn[k];
+        }
+      }
+    }
+
+    // Bentuk {"add_wallet":{...}} / {"add_wallet":"{...}"}.
+    if (raw.length == 1) {
+      final onlyKey = raw.keys.first.toString();
+      if (knownTools.contains(onlyKey)) {
+        return AiAction._fromNormalizedMap({
+          'tool': onlyKey,
+          'args': raw[onlyKey],
+        });
+      }
+    }
+
+    String tool = '';
+    String? toolFromKey;
+    for (final k in [
+      'tool',
+      'action',
+      'tool_name',
+      'function',
+      'command',
+      'toolName',
+      'method',
+    ]) {
+      final v = (raw[k] ?? '').toString().trim();
+      if (knownTools.contains(v)) {
+        tool = v;
+        toolFromKey = k;
+        break;
+      }
+    }
     if (tool.isEmpty) {
-      for (final k in ['type', 'name', 'function', 'method']) {
+      for (final k in ['type', 'name', 'method']) {
         final v = (raw[k] ?? '').toString().trim();
         if (knownTools.contains(v)) {
           tool = v;
-          raw.remove(k);
+          toolFromKey = k;
           break;
         }
       }
     }
     if (tool.isEmpty && raw['args'] is Map) {
-      final a = raw['args'] as Map;
+      final a = _normalizeMap(raw['args'] as Map);
       if (a.length == 1) {
         final k = a.keys.first.toString();
         if (knownTools.contains(k)) {
-          tool = k;
-          final v = a[k];
           return AiAction(
-            tool: tool,
-            args: v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{},
+            tool: k,
+            args: _parseArgsValue(a[k]),
           );
         }
       }
     }
-    for (final k in ['tool', 'action', 'tool_name', 'function', 'command', 'args']) {
-      if (k != 'args' || raw['args'] is! Map) raw.remove(k);
-    }
-    Map<String, dynamic> args;
-    if (raw['args'] is Map) {
-      args = Map<String, dynamic>.from(raw['args'] as Map);
-      raw.remove('args');
-      for (final e in raw.entries) {
-        if (!args.containsKey(e.key)) args[e.key] = e.value;
+
+    final argKeys = [
+      'args',
+      'arguments',
+      'parameters',
+      'params',
+      'input',
+      'payload',
+      'data',
+    ];
+    Map<String, dynamic> args = <String, dynamic>{};
+    for (final k in argKeys) {
+      if (raw.containsKey(k)) {
+        final parsed = _parseArgsValue(raw[k]);
+        if (parsed.isNotEmpty) {
+          args = parsed;
+          break;
+        }
       }
-    } else {
-      args = Map<String, dynamic>.from(raw);
+    }
+
+    final toolKeys = {
+      'tool',
+      'action',
+      'tool_name',
+      'toolName',
+      'function',
+      'command',
+      'method',
+      ...argKeys,
+    };
+    for (final e in raw.entries) {
+      if (toolKeys.contains(e.key)) continue;
+      if (toolFromKey != null && e.key == toolFromKey) continue;
+      args.putIfAbsent(e.key, () => _deepNormalize(e.value));
+    }
+    // Kalau raw['name'] bukan nama tool, ia bagian argumen.
+    final rawName = (raw['name'] ?? '').toString().trim();
+    if (rawName.isNotEmpty && !knownTools.contains(rawName)) {
+      args.putIfAbsent('name', () => rawName);
+    }
+    // Kalau args sendiri menyimpan tool.
+    if (tool.isEmpty) {
+      final nestedTool = (args['tool'] ?? args['action'] ?? '').toString().trim();
+      if (knownTools.contains(nestedTool)) {
+        tool = nestedTool;
+        args.remove('tool');
+        args.remove('action');
+      }
     }
     return AiAction(tool: tool, args: args);
   }
+
+  static String? knownToolName(dynamic input) => tryParse(input)?.tool;
 
   Map<String, dynamic> toMap() => {'tool': tool, 'args': args};
 }
@@ -187,6 +333,21 @@ class AiActions {
         final cleaned = v.replaceAll(RegExp(r'[^0-9.,-]'), '').replaceAll('.', '').replaceAll(',', '.');
         final p = double.tryParse(cleaned);
         if (p != null) return p;
+      }
+    }
+    return null;
+  }
+
+  static int? _intArg(Map<String, dynamic> a, List<String> keys) {
+    for (final k in keys) {
+      final v = a[k];
+      if (v is int) return v;
+      if (v is num) return v.toInt();
+      if (v is String) {
+        final p = int.tryParse(v.trim());
+        if (p != null) return p;
+        final d = double.tryParse(v.trim());
+        if (d != null) return d.toInt();
       }
     }
     return null;
@@ -372,7 +533,7 @@ class AiActions {
         final spendLimit = _numArg(a, ['weeklySpendLimit']);
         if (spendLimit != null) parts.add('batas belanja ${rupiah(spendLimit)}');
         if (a.containsKey('weekStartsOn')) {
-          parts.add('minggu mulai hari ${_dayName((a['weekStartsOn'] as num?)?.toInt() ?? plan['weekStartsOn'] as int? ?? 1)}');
+          parts.add('minggu mulai hari ${_dayName(_intArg(a, ['weekStartsOn']) ?? (plan['weekStartsOn'] as int?) ?? 1)}');
         }
         return 'Atur rencana mingguan: ${parts.isEmpty ? '(tidak ada perubahan)' : parts.join(', ')}';
 
@@ -728,7 +889,7 @@ class AiActions {
     final spendLimit = _numArg(a, ['weeklySpendLimit']);
     if (spendLimit != null) plan['weeklySpendLimit'] = spendLimit;
     if (a.containsKey('weekStartsOn')) {
-      final d = (a['weekStartsOn'] as num?)?.toInt();
+      final d = _intArg(a, ['weekStartsOn']);
       if (d != null && d >= 1 && d <= 7) plan['weekStartsOn'] = d;
     }
     await DatabaseService.saveWeeklyPlan(plan);

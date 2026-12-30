@@ -37,6 +37,7 @@ class _MorePageState extends State<MorePage> {
   int _pendingCount = 0;
   bool _googleLinked = false;
   String _googleEmail = '';
+  bool _awaitingGoogleLink = false;
 
   @override
   void initState() {
@@ -74,6 +75,24 @@ class _MorePageState extends State<MorePage> {
       // Baru selesai dari popup Google — data akun itu sudah ditarik otomatis.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppStrings.googleSyncedOk)),
+      );
+      if (_awaitingGoogleLink) {
+        _awaitingGoogleLink = false;
+        _connectDriveAfterGoogleLink();
+      }
+    }
+  }
+
+  Future<void> _connectDriveAfterGoogleLink() async {
+    if (!GoogleDriveService.isSignedIn()) {
+      await GoogleDriveService.signIn();
+      if (mounted) _checkGoogleDriveStatus();
+    }
+    if (!mounted) return;
+    if (GoogleDriveService.isSignedIn()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Semua data tersinkron ke Google Drive')),
       );
     }
   }
@@ -580,11 +599,13 @@ class _MorePageState extends State<MorePage> {
     );
     if (ok != true) return;
 
+    _awaitingGoogleLink = true;
     try {
       await SharedSync.connectGoogle();
       // Popup Google terbuka; hasilnya masuk lewat deep link dan
       // _onSharedAccountChanged (data langsung ditarik di _remember).
     } catch (e) {
+      _awaitingGoogleLink = false;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(e is SharedSyncException
@@ -674,6 +695,7 @@ class _MorePageState extends State<MorePage> {
           );
           if (result == true) {
             _checkGoogleDriveStatus();
+            _loadProfile();
           }
         },
         leading: Container(
@@ -692,15 +714,17 @@ class _MorePageState extends State<MorePage> {
             color: const Color(0xFFFFFFFF),
           ),
         ),
-        subtitle: _isGoogleDriveConnected && _googleDriveEmail != null
-            ? Text(
-                _googleDriveEmail!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: const Color(0xFFA1A1A6),
-                ),
-              )
-            : null,
+        subtitle: Text(
+          _isGoogleDriveConnected && _googleDriveEmail != null
+              ? _googleDriveEmail!
+              : 'Sinkron otomatis: profil, dompet, transaksi, tabungan',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFFA1A1A6),
+          ),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

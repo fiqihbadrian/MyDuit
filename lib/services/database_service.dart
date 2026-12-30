@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'dart:convert';
 import 'dart:math';
+
+import 'cloud_sync_hook.dart';
 
 class DatabaseService {
   static const String walletsBox = 'wallets';
@@ -161,10 +164,57 @@ class DatabaseService {
     }
   }
 
+  // ---------------------------------------------------------- toleransi data
+  //
+  // Beberapa versi lama / hasil restore pihak ketiga bisa menyimpan nilai yang
+  // bukan Map di dalam box. Jangan sampai satu baris rusak membuat seluruh
+  // aplikasi melempar "type 'String' is not a subtype of type 'Map...'" —
+  // lewati baris yang tidak bisa dibaca, atau ubah JSON string menjadi Map.
+  static Map<String, dynamic>? _asMap(dynamic raw) {
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    if (raw is String && raw.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  static List<Map<String, dynamic>> _mapList(Iterable<dynamic> values) {
+    final out = <Map<String, dynamic>>[];
+    for (final v in values) {
+      final m = _asMap(v);
+      if (m != null) out.add(m);
+    }
+    return out;
+  }
+
+  static dynamic _jsonSafe(dynamic value) {
+    if (value is Map) {
+      final out = <String, dynamic>{};
+      value.forEach((k, v) => out[k.toString()] = _jsonSafe(v));
+      return out;
+    }
+    if (value is Iterable) return value.map(_jsonSafe).toList();
+    return value;
+  }
+
+  static String _now() => DateTime.now().toUtc().toIso8601String();
+
+  static Map<String, dynamic> _exportBox(String name) {
+    final box = Hive.box(name);
+    final out = <String, dynamic>{};
+    for (final key in box.keys) {
+      out[key.toString()] = _jsonSafe(box.get(key));
+    }
+    return out;
+  }
+
   // Wallet operations
   static List<Map<String, dynamic>> getWallets() {
     final box = Hive.box(walletsBox);
-    var walletList = box.values.cast<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    var walletList = _mapList(box.values);
     
     // Ensure all wallets have displayOrder, assign if missing
     for (int i = 0; i < walletList.length; i++) {
@@ -181,25 +231,28 @@ class DatabaseService {
 
   static Map<String, dynamic>? getWallet(String id) {
     final box = Hive.box(walletsBox);
-    final wallet = box.get(id);
-    return wallet != null ? Map<String, dynamic>.from(wallet) : null;
+    return _asMap(box.get(id));
   }
 
   static Future<void> updateWalletBalance(String walletId, double newBalance) async {
     final box = Hive.box(walletsBox);
-    final wallet = box.get(walletId);
+    final wallet = _asMap(box.get(walletId));
     if (wallet != null) {
       wallet['balance'] = newBalance;
+      wallet['updatedAt'] = _now();
       await box.put(walletId, wallet);
+      CloudSyncHook.markDirty();
     }
   }
 
   static Future<void> updateWallet(String walletId, Map<String, dynamic> updates) async {
     final box = Hive.box(walletsBox);
-    final wallet = box.get(walletId);
+    final wallet = _asMap(box.get(walletId));
     if (wallet != null) {
       wallet.addAll(updates);
+      wallet['updatedAt'] = _now();
       await box.put(walletId, wallet);
+      CloudSyncHook.markDirty();
     }
   }
 
@@ -209,8 +262,10 @@ class DatabaseService {
     for (int i = 0; i < wallets.length; i++) {
       final wallet = wallets[i];
       wallet['displayOrder'] = i;
+      wallet['updatedAt'] = _now();
       await box.put(wallet['id'], wallet);
     }
+    CloudSyncHook.markDirty();
   }
 
   static Future<String> addWallet(
@@ -232,6 +287,7 @@ class DatabaseService {
       }
     }
     
+    final timestamp = _now();
     await box.put(id, {
       'id': id,
       'name': name,
@@ -240,21 +296,23 @@ class DatabaseService {
       'balance': initialBalance,
       'displayOrder': maxOrder + 1,
       'linkedApps': linkedApps,
-      'createdAt': DateTime.now().toIso8601String(),
+      'createdAt': timestamp,
+      'updatedAt': timestamp,
     });
-    
+    CloudSyncHook.markDirty();
     return id;
   }
 
   static Future<void> deleteWallet(String walletId) async {
     final box = Hive.box(walletsBox);
     await box.delete(walletId);
+    CloudSyncHook.markDirty();
   }
 
   // Category operations
   static List<Map<String, dynamic>> getCategories({String? type}) {
     final box = Hive.box(categoriesBox);
-    var categories = box.values.cast<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    var categories = _mapList(box.values);
     
     // Ensure all categories have displayOrder, assign if missing
     for (int i = 0; i < categories.length; i++) {
@@ -274,9 +332,7 @@ class DatabaseService {
   }
 
   static Map<String, dynamic>? getCategory(String id) {
-    final raw = Hive.box(categoriesBox).get(id);
-    if (raw == null) return null;
-    return Map<String, dynamic>.from(raw as Map);
+    return _asMap(Hive.box(categoriesBox).get(id));
   }
 
   /// Writes a category under a caller-chosen id.
@@ -292,7 +348,9 @@ class DatabaseService {
       }
       category['displayOrder'] = maxOrder + 1;
     }
+    if (category['updatedAt'] == null) category['updatedAt'] = _now();
     await Hive.box(categoriesBox).put(category['id'], category);
+    CloudSyncHook.markDirty();
   }
 
   static Future<String> addCategory(String name, int icon, int color, String type) async {
@@ -308,6 +366,7 @@ class DatabaseService {
       }
     }
     
+    final timestamp = _now();
     await box.put(id, {
       'id': id,
       'name': name,
@@ -315,23 +374,28 @@ class DatabaseService {
       'color': color,
       'type': type,
       'displayOrder': maxOrder + 1,
+      'createdAt': timestamp,
+      'updatedAt': timestamp,
     });
-    
+    CloudSyncHook.markDirty();
     return id;
   }
 
   static Future<void> updateCategory(String categoryId, Map<String, dynamic> updates) async {
     final box = Hive.box(categoriesBox);
-    final category = box.get(categoryId);
+    final category = _asMap(box.get(categoryId));
     if (category != null) {
       category.addAll(updates);
+      category['updatedAt'] = _now();
       await box.put(categoryId, category);
+      CloudSyncHook.markDirty();
     }
   }
 
   static Future<void> deleteCategory(String categoryId) async {
     final box = Hive.box(categoriesBox);
     await box.delete(categoryId);
+    CloudSyncHook.markDirty();
   }
 
   // Update category order positions (0..n-1 for the given list)
@@ -339,8 +403,10 @@ class DatabaseService {
     final box = Hive.box(categoriesBox);
     for (int i = 0; i < categories.length; i++) {
       categories[i]['displayOrder'] = i;
+      categories[i]['updatedAt'] = _now();
       await box.put(categories[i]['id'], categories[i]);
     }
+    CloudSyncHook.markDirty();
   }
 
   // Transaction operations
@@ -356,13 +422,14 @@ class DatabaseService {
     transaction['id'] = id;
     transaction['createdAt'] = createdAt ?? DateTime.now().toIso8601String();
     
+    transaction['updatedAt'] = _now();
     await box.put(id, transaction);
     
     // Update wallet balances
     await _updateWalletBalances(transaction);
 
     if (applyAutoSave) await _applyAutoSaveRule(transaction);
-    
+    CloudSyncHook.markDirty();
     return id;
   }
 
@@ -433,32 +500,35 @@ class DatabaseService {
 
   static Future<void> updateTransaction(String transactionId, Map<String, dynamic> updatedTransaction) async {
     final box = Hive.box(transactionsBox);
-    final oldTransaction = box.get(transactionId);
+    final oldTransaction = _asMap(box.get(transactionId));
     
     if (oldTransaction != null) {
       // Reverse old transaction balance changes
-      await _reverseWalletBalances(Map<String, dynamic>.from(oldTransaction));
+      await _reverseWalletBalances(oldTransaction);
       
       // Update transaction
       updatedTransaction['id'] = transactionId;
       updatedTransaction['createdAt'] = oldTransaction['createdAt']; // Keep original creation time
+      updatedTransaction['updatedAt'] = _now();
       await box.put(transactionId, updatedTransaction);
       
       // Apply new transaction balance changes
       await _updateWalletBalances(updatedTransaction);
+      CloudSyncHook.markDirty();
     }
   }
 
   static Future<void> deleteTransaction(String transactionId) async {
     final box = Hive.box(transactionsBox);
-    final transaction = box.get(transactionId);
+    final transaction = _asMap(box.get(transactionId));
     
     if (transaction != null) {
       // Reverse balance changes
-      await _reverseWalletBalances(Map<String, dynamic>.from(transaction));
+      await _reverseWalletBalances(transaction);
       
       // Delete transaction
       await box.delete(transactionId);
+      CloudSyncHook.markDirty();
     }
   }
 
@@ -571,7 +641,7 @@ class DatabaseService {
 
   static List<Map<String, dynamic>> getTransactions({String? walletId, String? goalId}) {
     final box = Hive.box(transactionsBox);
-    var transactions = box.values.cast<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    var transactions = _mapList(box.values);
     
     if (walletId != null) {
       transactions = transactions.where((tx) => 
@@ -639,9 +709,9 @@ class DatabaseService {
   // Profile operations
   static Map<String, dynamic> getProfile() {
     final box = Hive.box(profileBox);
-    final profile = box.get('user_profile');
+    final profile = _asMap(box.get('user_profile'));
     if (profile != null) {
-      return Map<String, dynamic>.from(profile);
+      return profile;
     }
     // Default profile
     return {
@@ -653,69 +723,222 @@ class DatabaseService {
 
   static Future<void> updateProfile(Map<String, dynamic> profile) async {
     final box = Hive.box(profileBox);
-    await box.put('user_profile', profile);
+    profile['updatedAt'] = _now();
+    await box.put('user_profile', _jsonSafe(profile));
+    CloudSyncHook.markDirty();
   }
 
   // Export/Import operations
   static Map<String, dynamic> exportAllData() {
     return {
-      'version': '1.0.3',
-      'exportDate': DateTime.now().toIso8601String(),
-      'profile': getProfile(),
-      'wallets': getWallets(),
-      'categories': getCategories(),
-      'transactions': getTransactions(),
-      'goals': getGoals(),
+      'version': '1.0.12',
+      'exportDate': DateTime.now().toUtc().toIso8601String(),
+      'profile': _jsonSafe(getProfile()),
+      'wallets': _jsonSafe(getWallets()),
+      'categories': _jsonSafe(getCategories()),
+      'transactions': _jsonSafe(getTransactions()),
+      'goals': _jsonSafe(getGoals()),
+      'budgets': _jsonSafe(getBudgets()),
+      'sharedGoals': _exportBox(sharedGoalsBox),
+      'sharedMembers': _exportBox(sharedMembersBox),
+      'sharedEntries': _exportBox(sharedEntriesBox),
+      'pendingNotifs': _exportBox(pendingNotifsBox),
+      'aiMessages': _exportBox(aiChatBoxName),
     };
   }
 
   // Alias for Google Drive service
   static Map<String, dynamic> exportData() => exportAllData();
 
+  static bool _boolFreshProfile(Map<String, dynamic> p) {
+    final name = (p['name'] ?? '').toString().trim().toLowerCase();
+    final email = (p['email'] ?? '').toString().trim().toLowerCase();
+    final phone = (p['phone'] ?? '').toString().trim();
+    return (name.isEmpty || name == 'john doe') &&
+        (email.isEmpty || email == 'john.doe@email.com') &&
+        phone.isEmpty &&
+        p['weeklyPlan'] == null;
+  }
+
+  /// Apakah HP ini masih berisi data bawaan / kosong (belum pernah dipakai)?
+  /// Dipakai saat pertama kali menghubungkan Google supaya data akun yang
+  /// tersimpan di cloud bisa langsung dipulihkan tanpa menimpa data lokal.
+  static Future<bool> isFreshLocal() async {
+    if (getTransactions().isNotEmpty) return false;
+    if (getGoals().isNotEmpty) return false;
+    if (getBudgets().isNotEmpty) return false;
+    if (Hive.box(sharedGoalsBox).isNotEmpty) return false;
+    if (Hive.box(sharedEntriesBox).isNotEmpty) return false;
+    if (Hive.box(sharedMembersBox).isNotEmpty) return false;
+    if (!_boolFreshProfile(getProfile())) return false;
+    for (final w in getWallets()) {
+      final bal = (w['balance'] as num?)?.toDouble() ?? 0;
+      if (bal != 0) return false;
+    }
+    return true;
+  }
+
   static Future<void> importAllData(Map<String, dynamic> data) async {
-    // Clear existing data
-    await Hive.box(walletsBox).clear();
-    await Hive.box(categoriesBox).clear();
-    await Hive.box(transactionsBox).clear();
-    await Hive.box(profileBox).clear();
-    await Hive.box(goalsBox).clear();
-
-    // Import profile
-    if (data.containsKey('profile')) {
-      await updateProfile(data['profile']);
+    // Ingat identitas akun bareng (disimpan sebagai key terpisah di box profile)
+    // supaya restore data pribadi tidak memutus tautan akun Google.
+    final profileStore = Hive.box(profileBox);
+    final identity = <String, dynamic>{};
+    for (final k in ['sharedUserId', 'sharedLabel', 'sharedEmail']) {
+      if (profileStore.containsKey(k)) identity[k] = profileStore.get(k);
     }
 
-    // Import wallets
-    if (data.containsKey('wallets')) {
-      final wallets = data['wallets'] as List;
-      for (var wallet in wallets) {
-        await Hive.box(walletsBox).put(wallet['id'], wallet);
+    final boxesToClear = [
+      walletsBox,
+      categoriesBox,
+      transactionsBox,
+      profileBox,
+      goalsBox,
+      budgetsBox,
+      sharedGoalsBox,
+      sharedMembersBox,
+      sharedEntriesBox,
+      pendingNotifsBox,
+      aiChatBoxName,
+    ];
+    for (final name in boxesToClear) {
+      await Hive.box(name).clear();
+    }
+    for (final e in identity.entries) {
+      await profileStore.put(e.key, e.value);
+    }
+
+    final profile = _asMap(data['profile']);
+    if (profile != null) {
+      await profileStore.put('user_profile', _jsonSafe(profile));
+    }
+
+    Future<void> putList(String name, dynamic raw) async {
+      if (raw is! List) return;
+      final box = Hive.box(name);
+      for (final item in raw) {
+        final m = _asMap(item);
+        if (m == null) continue;
+        final id = (m['id'] ?? '').toString();
+        if (id.isEmpty) continue;
+        await box.put(id, _jsonSafe(m));
       }
     }
 
-    // Import categories
-    if (data.containsKey('categories')) {
-      final categories = data['categories'] as List;
-      for (var category in categories) {
-        await Hive.box(categoriesBox).put(category['id'], category);
+    await putList(walletsBox, data['wallets']);
+    await putList(categoriesBox, data['categories']);
+    await putList(transactionsBox, data['transactions']);
+    await putList(goalsBox, data['goals']);
+    await putList(budgetsBox, data['budgets']);
+
+    Future<void> putMapBox(String name, dynamic raw) async {
+      if (raw is! Map) return;
+      final box = Hive.box(name);
+      for (final e in raw.entries) {
+        final m = _asMap(e.value);
+        if (m != null) {
+          await box.put(e.key.toString(), _jsonSafe(m));
+          continue;
+        }
+        if (e.value is List) {
+          await box.put(e.key.toString(), _jsonSafe(e.value));
+        }
       }
     }
 
-    // Import transactions
-    if (data.containsKey('transactions')) {
-      final transactions = data['transactions'] as List;
-      for (var tx in transactions) {
-        await Hive.box(transactionsBox).put(tx['id'], tx);
+    await putMapBox(sharedGoalsBox, data['sharedGoals']);
+    await putMapBox(sharedMembersBox, data['sharedMembers']);
+    await putMapBox(sharedEntriesBox, data['sharedEntries']);
+    await putMapBox(pendingNotifsBox, data['pendingNotifs']);
+    await putMapBox(aiChatBoxName, data['aiMessages']);
+
+    CloudSyncHook.markDirty();
+  }
+
+  static String _stampOf(Map<String, dynamic> m) {
+    for (final k in ['updatedAt', 'createdAt', 'at', 'joinedAt', 'exportDate']) {
+      final v = m[k];
+      if (v != null && v.toString().trim().isNotEmpty) return v.toString();
+    }
+    return '';
+  }
+
+  /// Gabungkan data dari cloud ke data lokal (tanpa menghapus yang lokal).
+  /// Dipakai saat menghubungkan akun yang sudah punya data di HP ini.
+  static Future<void> mergeAllData(Map<String, dynamic> data) async {
+    final remoteProfile = _asMap(data['profile']);
+    if (remoteProfile != null) {
+      final profileStore = Hive.box(profileBox);
+      final local = getProfile();
+      final localStamp = _stampOf(local);
+      final remoteStamp = _stampOf(remoteProfile);
+      final takeRemote = _boolFreshProfile(local) ||
+          (remoteStamp.isNotEmpty &&
+              (localStamp.isEmpty || remoteStamp.compareTo(localStamp) > 0));
+      if (takeRemote) {
+        await profileStore.put('user_profile', _jsonSafe(remoteProfile));
       }
     }
 
-    // Import goals
-    if (data.containsKey('goals')) {
-      final goals = data['goals'] as List;
-      for (var goal in goals) {
-        await Hive.box(goalsBox).put(goal['id'], goal);
+    Future<void> mergeList(String name, dynamic raw) async {
+      if (raw is! List) return;
+      final box = Hive.box(name);
+      for (final item in raw) {
+        final remote = _asMap(item);
+        if (remote == null) continue;
+        final id = (remote['id'] ?? '').toString();
+        if (id.isEmpty) continue;
+        final local = _asMap(box.get(id));
+        if (local == null) {
+          await box.put(id, _jsonSafe(remote));
+          continue;
+        }
+        final rs = _stampOf(remote);
+        final ls = _stampOf(local);
+        if (rs.isNotEmpty && (ls.isEmpty || rs.compareTo(ls) > 0)) {
+          await box.put(id, _jsonSafe(remote));
+        }
       }
     }
+
+    await mergeList(walletsBox, data['wallets']);
+    await mergeList(categoriesBox, data['categories']);
+    await mergeList(transactionsBox, data['transactions']);
+    await mergeList(goalsBox, data['goals']);
+    await mergeList(budgetsBox, data['budgets']);
+
+    Future<void> mergeBox(String name, dynamic raw) async {
+      if (raw is! Map) return;
+      final box = Hive.box(name);
+      for (final e in raw.entries) {
+        final key = e.key.toString();
+        final remote = _asMap(e.value);
+        if (remote == null) continue;
+        final local = _asMap(box.get(key));
+        if (local == null) {
+          await box.put(key, _jsonSafe(remote));
+          continue;
+        }
+        final rs = _stampOf(remote);
+        final ls = _stampOf(local);
+        if (rs.isNotEmpty && (ls.isEmpty || rs.compareTo(ls) > 0)) {
+          await box.put(key, _jsonSafe(remote));
+        }
+      }
+    }
+
+    await mergeBox(sharedGoalsBox, data['sharedGoals']);
+    await mergeBox(sharedMembersBox, data['sharedMembers']);
+    await mergeBox(sharedEntriesBox, data['sharedEntries']);
+
+    final remoteAi = data['aiMessages'];
+    if (remoteAi is Map && Hive.box(aiChatBoxName).get('messages') is! List) {
+      final rawMessages = remoteAi['messages'];
+      if (rawMessages is List) {
+        await Hive.box(aiChatBoxName).put('messages', _jsonSafe(rawMessages));
+      }
+    }
+
+    CloudSyncHook.markDirty();
   }
 
   // Alias for Google Drive service
@@ -732,20 +955,20 @@ class DatabaseService {
   // Goal operations
   static List<Map<String, dynamic>> getGoals() {
     final box = Hive.box(goalsBox);
-    return box.values.cast<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return _mapList(box.values);
   }
 
   static Map<String, dynamic>? getGoal(String? id) {
     if (id == null || id.isEmpty) return null;
     final box = Hive.box(goalsBox);
-    final goal = box.get(id);
-    return goal != null ? Map<String, dynamic>.from(goal) : null;
+    return _asMap(box.get(id));
   }
 
   static Future<String> addGoal(String name, int icon, int color, double targetAmount, DateTime? deadline, String? description) async {
     final box = Hive.box(goalsBox);
     final id = 'goal_${DateTime.now().millisecondsSinceEpoch}';
     
+    final timestamp = _now();
     await box.put(id, {
       'id': id,
       'name': name,
@@ -753,35 +976,41 @@ class DatabaseService {
       'color': color,
       'targetAmount': targetAmount,
       'currentAmount': 0.0,
-      'createdAt': DateTime.now().toIso8601String(),
+      'createdAt': timestamp,
+      'updatedAt': timestamp,
       'deadline': deadline?.toIso8601String(),
       'description': description,
     });
-    
+    CloudSyncHook.markDirty();
     return id;
   }
 
   static Future<void> updateGoal(String goalId, Map<String, dynamic> updates) async {
     final box = Hive.box(goalsBox);
-    final goal = box.get(goalId);
+    final goal = _asMap(box.get(goalId));
     if (goal != null) {
       goal.addAll(updates);
-      await box.put(goalId, goal);
+      goal['updatedAt'] = _now();
+      await box.put(goalId, _jsonSafe(goal));
+      CloudSyncHook.markDirty();
     }
   }
 
   static Future<void> updateGoalAmount(String goalId, double newAmount) async {
     final box = Hive.box(goalsBox);
-    final goal = box.get(goalId);
+    final goal = _asMap(box.get(goalId));
     if (goal != null) {
       goal['currentAmount'] = newAmount;
-      await box.put(goalId, goal);
+      goal['updatedAt'] = _now();
+      await box.put(goalId, _jsonSafe(goal));
+      CloudSyncHook.markDirty();
     }
   }
 
   static Future<void> deleteGoal(String goalId) async {
     final box = Hive.box(goalsBox);
     await box.delete(goalId);
+    CloudSyncHook.markDirty();
   }
 
   static double getTotalGoalsAmount() {
@@ -805,10 +1034,7 @@ class DatabaseService {
 
   static List<Map<String, dynamic>> getBudgets() {
     final box = Hive.box(budgetsBox);
-    return box.values
-        .cast<Map<dynamic, dynamic>>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    return _mapList(box.values);
   }
 
   static Map<String, dynamic>? getBudgetForCategory(String? categoryId) {
@@ -832,14 +1058,19 @@ class DatabaseService {
       'categoryId': categoryId,
       'amount': amount,
       'period': period,
-      'createdAt': existing?['createdAt'] ?? DateTime.now().toIso8601String(),
+      'createdAt': existing?['createdAt'] ?? _now(),
+      'updatedAt': _now(),
     });
+    CloudSyncHook.markDirty();
   }
 
   static Future<void> deleteBudget(String categoryId) async {
     final box = Hive.box(budgetsBox);
     final existing = getBudgetForCategory(categoryId);
-    if (existing != null) await box.delete(existing['id']);
+    if (existing != null) {
+      await box.delete(existing['id']);
+      CloudSyncHook.markDirty();
+    }
   }
 
   // ------------------------------------------------------------------

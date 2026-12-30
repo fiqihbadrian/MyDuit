@@ -14,6 +14,7 @@ import 'services/database_service.dart';
 import 'services/language_service.dart';
 import 'services/app_strings.dart';
 import 'services/notification_service.dart';
+import 'services/google_drive_service.dart';
 import 'services/weekly_cycle.dart';
 import 'notif_pending_page.dart';
 import 'widgets/custom_bottom_navbar.dart';
@@ -24,6 +25,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DatabaseService.init();
   await LanguageService.init();
+  // Hubungkan hook auto-sync dan pulihkan data Google Drive sebelum UI tampil.
+  try {
+    await GoogleDriveService.initialize(prefetch: true)
+        .timeout(const Duration(seconds: 10));
+  } catch (_) {}
   runApp(const MyUangApp());
 }
 

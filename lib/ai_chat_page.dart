@@ -56,7 +56,13 @@ class _AiChatPageState extends State<AiChatPage> {
     _scrollToBottom();
   }
 
-  Future<void> _persist() => AiService.saveHistory(_messages);
+  Future<void> _persist() async {
+    try {
+      await AiService.saveHistory(_messages);
+    } catch (_) {
+      // Riwayat chat gagal disimpan tidak boleh membatalkan perubahan data.
+    }
+  }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -118,7 +124,8 @@ class _AiChatPageState extends State<AiChatPage> {
         results.add('Gagal: ${e.toString().replaceFirst('Exception: ', '')}');
       }
     }
-    message.status = 'applied';
+    final anyOk = results.any((r) => !r.startsWith('Gagal'));
+    message.status = anyOk ? 'applied' : 'rejected';
     message.results
       ..clear()
       ..addAll(results);
@@ -126,7 +133,9 @@ class _AiChatPageState extends State<AiChatPage> {
     setState(() {
       _messages.add(AiMessage(
         role: 'assistant',
-        text: '✅ Disetujui & dijalankan:\n${results.map((r) => '• $r').join('\n')}',
+        text: anyOk
+            ? '✅ Disetujui & dijalankan:\n${results.map((r) => '• $r').join('\n')}'
+            : '❌ Gagal dijalankan:\n${results.map((r) => '• $r').join('\n')}',
       ));
       _busyAction = false;
     });
@@ -414,7 +423,9 @@ class _AiChatPageState extends State<AiChatPage> {
               Text(
                 pending
                     ? 'Menunggu persetujuanmu'
-                    : (m.status == 'applied' ? 'Sudah disetujui' : 'Ditolak'),
+                    : (m.status == 'applied'
+                        ? 'Sudah disetujui'
+                        : (m.results.isNotEmpty ? 'Gagal dijalankan' : 'Ditolak')),
                 style: TextStyle(
                   color: pending
                       ? SanityColors.primary
@@ -452,7 +463,7 @@ class _AiChatPageState extends State<AiChatPage> {
                 ],
               ),
             ),
-          if (m.status == 'applied' && m.results.isNotEmpty) ...[
+          if (m.results.isNotEmpty) ...[
             const SizedBox(height: 2),
             for (final r in m.results)
               Padding(
