@@ -5,6 +5,7 @@ import 'services/database_service.dart';
 import 'services/language_service.dart';
 import 'services/ai_chat_controller.dart';
 import 'services/app_strings.dart';
+import 'services/app_version.dart';
 import 'services/google_drive_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'manage_categories_page.dart';
@@ -71,9 +72,9 @@ class _MorePageState extends State<MorePage> {
     });
     if (linked && !was) {
       // Baru selesai dari popup Google — data akun itu sudah ditarik otomatis.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.googleSyncedOk)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.googleSyncedOk)));
       if (_awaitingGoogleLink) {
         _awaitingGoogleLink = false;
         _connectDriveAfterGoogleLink();
@@ -88,14 +89,15 @@ class _MorePageState extends State<MorePage> {
     if (!mounted) return;
     if (GoogleDriveService.isSignedIn()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Semua data tersinkron ke Google')),
+        const SnackBar(content: Text('Semua data tersinkron ke Google')),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text(
-                'Akun Google terhubung. Tekan Sinkronkan sekarang untuk mengizinkan Google Drive.')),
+          content: Text(
+            'Akun Google terhubung. Tekan Sinkronkan sekarang untuk mengizinkan Google Drive.',
+          ),
+        ),
       );
     }
   }
@@ -110,52 +112,64 @@ class _MorePageState extends State<MorePage> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: SanityColors.canvas,
       appBar: AppBar(
-        title: Text(AppStrings.more, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          AppStrings.more,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 100),
         child: Column(
           children: [
             const SizedBox(height: 16),
-            
+
             // Profile Card
             _buildProfileCard(),
-            
+
             const SizedBox(height: 24),
-            
+
             // Account Section
             _buildSectionTitle('Account'),
-            _buildMenuItem(Icons.person_outline, AppStrings.editProfile, () async {
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const EditProfilePage()),
-              );
-              if (result == true) {
-                _loadProfile();
-              }
-            }),
+            _buildMenuItem(
+              Icons.person_outline,
+              AppStrings.editProfile,
+              () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const EditProfilePage(),
+                  ),
+                );
+                if (result == true) {
+                  _loadProfile();
+                }
+              },
+            ),
             _buildMenuItem(Icons.lock_outline, 'Security', () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const SecuritySettingsPage()),
+                MaterialPageRoute(
+                  builder: (context) => const SecuritySettingsPage(),
+                ),
               );
             }),
             if (SyncConfig.isConfigured) _buildGoogleAccountMenuItem(),
-            
+
             const SizedBox(height: 24),
-            
+
             // Preferences Section
             _buildSectionTitle(AppStrings.settings),
             _buildMenuItem(Icons.category_outlined, 'Kelola Kategori', () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const ManageCategoriesPage()),
+                MaterialPageRoute(
+                  builder: (context) => const ManageCategoriesPage(),
+                ),
               );
             }),
             _buildMenuItem(
@@ -164,33 +178,56 @@ class _MorePageState extends State<MorePage> {
               () async {
                 await Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const NotifPendingPage()),
+                  MaterialPageRoute(
+                    builder: (context) => const NotifPendingPage(),
+                  ),
                 );
                 _loadPendingCount();
               },
               trailing: _pendingCount == 0 ? null : '$_pendingCount tertunda',
             ),
-            _buildMenuItem(Icons.language, AppStrings.language, () async {
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const LanguagePickerPage()),
-              );
-              if (result == true) {
-                // Language changed, rebuild the entire app
-                setState(() {});
-                if (mounted) {
-                  // Show snackbar
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(LanguageService.isEnglish ? 'Language changed to English' : 'Bahasa diubah ke Indonesia'),
-                      backgroundColor: const Color(0xFF19D600),
-                    ),
-                  );
+            _buildMenuItem(
+              Icons.language,
+              AppStrings.language,
+              () async {
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const LanguagePickerPage(),
+                  ),
+                );
+                if (result == true) {
+                  // Language changed, rebuild the entire app
+                  setState(() {});
+                  if (mounted) {
+                    // Show snackbar
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          LanguageService.isEnglish
+                              ? 'Language changed to English'
+                              : 'Bahasa diubah ke Indonesia',
+                        ),
+                        backgroundColor: const Color(0xFF19D600),
+                      ),
+                    );
+                  }
                 }
-              }
-            }, trailing: LanguageService.isEnglish ? 'English' : 'Indonesia'),
-            _buildMenuItem(Icons.money, AppStrings.currency, () {}, trailing: 'IDR'),
-            _buildMenuItem(Icons.palette_outlined, AppStrings.theme, () {}, trailing: 'Dark'),
+              },
+              trailing: LanguageService.isEnglish ? 'English' : 'Indonesia',
+            ),
+            _buildMenuItem(
+              Icons.money,
+              AppStrings.currency,
+              () {},
+              trailing: 'IDR',
+            ),
+            _buildMenuItem(
+              Icons.palette_outlined,
+              AppStrings.theme,
+              () {},
+              trailing: 'Dark',
+            ),
             _buildMenuItem(
               AiChatController.instance.icon,
               'Ikon Asisten AI',
@@ -200,27 +237,41 @@ class _MorePageState extends State<MorePage> {
               },
               trailing: AiChatController.instance.iconLabel,
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // About Section
             _buildSectionTitle(AppStrings.about),
-            _buildMenuItem(Icons.table_view_outlined, AppStrings.exportExcel, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ExportExcelPage()),
-              );
-            }),
-            _buildMenuItem(Icons.import_export, AppStrings.exportImportData, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const ExportImportPage()),
-              ).then((_) => _loadProfile());
-            }),
+            _buildMenuItem(
+              Icons.table_view_outlined,
+              AppStrings.exportExcel,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ExportExcelPage(),
+                  ),
+                );
+              },
+            ),
+            _buildMenuItem(
+              Icons.import_export,
+              AppStrings.exportImportData,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ExportImportPage(),
+                  ),
+                ).then((_) => _loadProfile());
+              },
+            ),
             _buildMenuItem(Icons.help_outline, AppStrings.helpSupport, () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const HelpSupportPage()),
+                MaterialPageRoute(
+                  builder: (context) => const HelpSupportPage(),
+                ),
               );
             }),
             _buildMenuItem(Icons.info_outline, AppStrings.aboutApp, () {
@@ -228,22 +279,32 @@ class _MorePageState extends State<MorePage> {
                 context,
                 MaterialPageRoute(builder: (context) => const AboutPage()),
               );
-            }, trailing: 'v1.0.14'),
-            _buildMenuItem(Icons.privacy_tip_outlined, AppStrings.privacyPolicy, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const PrivacyPolicyPage()),
-              );
-            }),
-            _buildMenuItem(Icons.description_outlined, AppStrings.termsConditions, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const TermsPage()),
-              );
-            }),
-            
+            }, trailing: kAppVersionLabel),
+            _buildMenuItem(
+              Icons.privacy_tip_outlined,
+              AppStrings.privacyPolicy,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const PrivacyPolicyPage(),
+                  ),
+                );
+              },
+            ),
+            _buildMenuItem(
+              Icons.description_outlined,
+              AppStrings.termsConditions,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const TermsPage()),
+                );
+              },
+            ),
+
             const SizedBox(height: 32),
-            
+
             // Reset Section
             _buildSectionTitle('Danger Zone'),
             _buildMenuItem(
@@ -252,14 +313,14 @@ class _MorePageState extends State<MorePage> {
               () => _showResetDialog(),
               trailing: null,
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             // Logout Button
             _buildLogoutButton(),
-            
+
             const SizedBox(height: 32),
-            
+
             // Footer
             Center(
               child: Column(
@@ -274,7 +335,7 @@ class _MorePageState extends State<MorePage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Versi 1.0.9',
+                    'Versi $kAppVersion',
                     style: TextStyle(
                       color: const Color(0xFF8E8E93),
                       fontSize: 12,
@@ -300,7 +361,7 @@ class _MorePageState extends State<MorePage> {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 100),
           ],
         ),
@@ -382,7 +443,7 @@ class _MorePageState extends State<MorePage> {
               ],
             ),
             const SizedBox(width: 16),
-            
+
             // User Info
             Expanded(
               child: Column(
@@ -407,7 +468,7 @@ class _MorePageState extends State<MorePage> {
                 ],
               ),
             ),
-            
+
             // Edit Icon
             Container(
               padding: const EdgeInsets.all(8),
@@ -415,11 +476,7 @@ class _MorePageState extends State<MorePage> {
                 color: const Color(0xFFAFCBEE).withOpacity(0.2),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(
-                Icons.edit,
-                size: 20,
-                color: Color(0xFFAFCBEE),
-              ),
+              child: const Icon(Icons.edit, size: 20, color: Color(0xFFAFCBEE)),
             ),
           ],
         ),
@@ -445,7 +502,12 @@ class _MorePageState extends State<MorePage> {
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String title, VoidCallback onTap, {String? trailing}) {
+  Widget _buildMenuItem(
+    IconData icon,
+    String title,
+    VoidCallback onTap, {
+    String? trailing,
+  }) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
@@ -476,18 +538,11 @@ class _MorePageState extends State<MorePage> {
             if (trailing != null) ...[
               Text(
                 trailing,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: const Color(0xFFA1A1A6),
-                ),
+                style: TextStyle(fontSize: 14, color: const Color(0xFFA1A1A6)),
               ),
               const SizedBox(width: 8),
             ],
-            Icon(
-              Icons.chevron_right,
-              color: const Color(0xFF8E8E93),
-              size: 20,
-            ),
+            Icon(Icons.chevron_right, color: const Color(0xFF8E8E93), size: 20),
           ],
         ),
       ),
@@ -511,8 +566,11 @@ class _MorePageState extends State<MorePage> {
             color: const Color(0xFFAFCBEE).withOpacity(0.2),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Icon(Icons.alternate_email,
-              color: Color(0xFFAFCBEE), size: 20),
+          child: const Icon(
+            Icons.alternate_email,
+            color: Color(0xFFAFCBEE),
+            size: 20,
+          ),
         ),
         title: Text(
           AppStrings.googleAccount,
@@ -570,9 +628,10 @@ class _MorePageState extends State<MorePage> {
         title: Text(
           AppStrings.googleConnectTitle,
           style: const TextStyle(
-              color: Color(0xFFFFFFFF),
-              fontSize: 17,
-              fontWeight: FontWeight.bold),
+            color: Color(0xFFFFFFFF),
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Text(
           AppStrings.googleConnectBody,
@@ -581,8 +640,10 @@ class _MorePageState extends State<MorePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppStrings.cancel,
-                style: const TextStyle(color: Color(0xFFA1A1A6))),
+            child: Text(
+              AppStrings.cancel,
+              style: const TextStyle(color: Color(0xFFA1A1A6)),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -608,10 +669,15 @@ class _MorePageState extends State<MorePage> {
     } catch (e) {
       _awaitingGoogleLink = false;
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(e is SharedSyncException
-              ? e.message
-              : AppStrings.googleConnectFailed)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is SharedSyncException
+                ? e.message
+                : AppStrings.googleConnectFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -623,9 +689,10 @@ class _MorePageState extends State<MorePage> {
         title: Text(
           _googleEmail.isEmpty ? AppStrings.googleAccount : _googleEmail,
           style: const TextStyle(
-              color: Color(0xFFFFFFFF),
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+            color: Color(0xFFFFFFFF),
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Text(
           SharedSync.accountName,
@@ -634,13 +701,17 @@ class _MorePageState extends State<MorePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'out'),
-            child: Text(AppStrings.googleDisconnect,
-                style: const TextStyle(color: Color(0xFFEF4444))),
+            child: Text(
+              AppStrings.googleDisconnect,
+              style: const TextStyle(color: Color(0xFFEF4444)),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'cancel'),
-            child: Text(AppStrings.cancel,
-                style: const TextStyle(color: Color(0xFFA1A1A6))),
+            child: Text(
+              AppStrings.cancel,
+              style: const TextStyle(color: Color(0xFFA1A1A6)),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, 'sync'),
@@ -648,8 +719,10 @@ class _MorePageState extends State<MorePage> {
               backgroundColor: const Color(0xFFAFCBEE),
               foregroundColor: const Color(0xFF000000),
             ),
-            child: Text(AppStrings.googleSyncNow,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              AppStrings.googleSyncNow,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -671,26 +744,33 @@ class _MorePageState extends State<MorePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(driveOk
-                  ? AppStrings.googleSyncedOk
-                  : 'Tabungan bareng tersinkron. Izin Google Drive belum aktif.'),
+              content: Text(
+                driveOk
+                    ? AppStrings.googleSyncedOk
+                    : 'Tabungan bareng tersinkron. Izin Google Drive belum aktif.',
+              ),
             ),
           );
         }
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(e is SharedSyncException
-                ? e.message
-                : AppStrings.sharedSyncFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is SharedSyncException
+                  ? e.message
+                  : AppStrings.sharedSyncFailed,
+            ),
+          ),
+        );
       }
     } else if (action == 'out') {
       await GoogleDriveService.signOut();
       await SharedSync.disconnectGoogle();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppStrings.googleDisconnected)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(AppStrings.googleDisconnected)));
       }
     }
   }
@@ -752,10 +832,7 @@ class _MorePageState extends State<MorePage> {
               Navigator.pop(context);
               // Handle logout
             },
-            child: Text(
-              'Keluar',
-              style: TextStyle(color: Color(0xFFEF4444)),
-            ),
+            child: Text('Keluar', style: TextStyle(color: Color(0xFFEF4444))),
           ),
         ],
       ),
@@ -768,7 +845,10 @@ class _MorePageState extends State<MorePage> {
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Reset Semua Data?', style: TextStyle(color: const Color(0xFFFFFFFF))),
+        title: const Text(
+          'Reset Semua Data?',
+          style: TextStyle(color: const Color(0xFFFFFFFF)),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -783,16 +863,26 @@ class _MorePageState extends State<MorePage> {
               decoration: BoxDecoration(
                 color: const Color(0xFFF59E0B).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withOpacity(0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFF59E0B), size: 20),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Color(0xFFF59E0B),
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Tindakan ini tidak dapat dibatalkan!',
-                      style: TextStyle(color: const Color(0xFFA1A1A6), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: const Color(0xFFA1A1A6),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -821,7 +911,10 @@ class _MorePageState extends State<MorePage> {
             },
             child: const Text(
               'Lanjut Tanpa Export',
-              style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFFEF4444),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           ElevatedButton(
@@ -831,10 +924,14 @@ class _MorePageState extends State<MorePage> {
               await _exportBeforeReset();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFAFCBEE)),
+              backgroundColor: const Color(0xFFAFCBEE),
+            ),
             child: const Text(
               'Export',
-              style: TextStyle(color: const Color(0xFF000000), fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: const Color(0xFF000000),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -848,7 +945,10 @@ class _MorePageState extends State<MorePage> {
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Konfirmasi Terakhir', style: TextStyle(color: const Color(0xFFFFFFFF))),
+        title: const Text(
+          'Konfirmasi Terakhir',
+          style: TextStyle(color: const Color(0xFFFFFFFF)),
+        ),
         content: Text(
           exportFirst
               ? 'Data sudah di-export. Lanjutkan reset semua data?'
@@ -878,7 +978,10 @@ class _MorePageState extends State<MorePage> {
             },
             child: const Text(
               'Reset Sekarang',
-              style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Color(0xFFEF4444),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -896,12 +999,13 @@ class _MorePageState extends State<MorePage> {
         'categories': DatabaseService.getCategories(),
         'goals': DatabaseService.getGoals(),
         'exportDate': DateTime.now().toIso8601String(),
-        'version': '1.0.3',
+        'version': kAppVersion,
       };
 
       // Convert to JSON
       final jsonString = jsonEncode(data);
-      final fileName = 'myuang_backup_before_reset_${DateTime.now().millisecondsSinceEpoch}.json';
+      final fileName =
+          'myuang_backup_before_reset_${DateTime.now().millisecondsSinceEpoch}.json';
 
       // Save to Downloads folder
       String downloadsPath = '/storage/emulated/0/Download';
@@ -937,7 +1041,7 @@ class _MorePageState extends State<MorePage> {
     // Clear all boxes
     await Hive.box('transactions').clear();
     await Hive.box('wallets').clear();
-    
+
     // Reinitialize default wallets with 0 balance
     final wallets = Hive.box('wallets');
     await wallets.put('wallet_1', {

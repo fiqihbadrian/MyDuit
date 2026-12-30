@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'cloud_sync_hook.dart';
+import 'app_version.dart';
 
 class DatabaseService {
   static const String walletsBox = 'wallets';
@@ -25,7 +26,7 @@ class DatabaseService {
 
   static Future<void> init() async {
     await Hive.initFlutter();
-    
+
     await Hive.openBox(walletsBox);
     await Hive.openBox(categoriesBox);
     await Hive.openBox(transactionsBox);
@@ -37,7 +38,7 @@ class DatabaseService {
     await Hive.openBox(sharedMembersBox);
     await Hive.openBox(sharedEntriesBox);
     await Hive.openBox(aiChatBoxName);
-    
+
     // Initialize with default data if empty
     await _initializeDefaultData();
   }
@@ -215,17 +216,19 @@ class DatabaseService {
   static List<Map<String, dynamic>> getWallets() {
     final box = Hive.box(walletsBox);
     var walletList = _mapList(box.values);
-    
+
     // Ensure all wallets have displayOrder, assign if missing
     for (int i = 0; i < walletList.length; i++) {
       if (walletList[i]['displayOrder'] == null) {
         walletList[i]['displayOrder'] = i;
       }
     }
-    
+
     // Sort by displayOrder
-    walletList.sort((a, b) => (a['displayOrder'] ?? 0).compareTo(b['displayOrder'] ?? 0));
-    
+    walletList.sort(
+      (a, b) => (a['displayOrder'] ?? 0).compareTo(b['displayOrder'] ?? 0),
+    );
+
     return walletList;
   }
 
@@ -234,7 +237,10 @@ class DatabaseService {
     return _asMap(box.get(id));
   }
 
-  static Future<void> updateWalletBalance(String walletId, double newBalance) async {
+  static Future<void> updateWalletBalance(
+    String walletId,
+    double newBalance,
+  ) async {
     final box = Hive.box(walletsBox);
     final wallet = _asMap(box.get(walletId));
     if (wallet != null) {
@@ -245,7 +251,10 @@ class DatabaseService {
     }
   }
 
-  static Future<void> updateWallet(String walletId, Map<String, dynamic> updates) async {
+  static Future<void> updateWallet(
+    String walletId,
+    Map<String, dynamic> updates,
+  ) async {
     final box = Hive.box(walletsBox);
     final wallet = _asMap(box.get(walletId));
     if (wallet != null) {
@@ -257,7 +266,9 @@ class DatabaseService {
   }
 
   // Update wallet order positions
-  static Future<void> updateWalletOrders(List<Map<String, dynamic>> wallets) async {
+  static Future<void> updateWalletOrders(
+    List<Map<String, dynamic>> wallets,
+  ) async {
     final box = Hive.box(walletsBox);
     for (int i = 0; i < wallets.length; i++) {
       final wallet = wallets[i];
@@ -277,7 +288,7 @@ class DatabaseService {
   }) async {
     final box = Hive.box(walletsBox);
     final id = 'wallet_${DateTime.now().millisecondsSinceEpoch}';
-    
+
     // Get current max order
     final wallets = getWallets();
     int maxOrder = 0;
@@ -286,7 +297,7 @@ class DatabaseService {
         maxOrder = wallet['displayOrder'];
       }
     }
-    
+
     final timestamp = _now();
     await box.put(id, {
       'id': id,
@@ -313,21 +324,23 @@ class DatabaseService {
   static List<Map<String, dynamic>> getCategories({String? type}) {
     final box = Hive.box(categoriesBox);
     var categories = _mapList(box.values);
-    
+
     // Ensure all categories have displayOrder, assign if missing
     for (int i = 0; i < categories.length; i++) {
       if (categories[i]['displayOrder'] == null) {
         categories[i]['displayOrder'] = i;
       }
     }
-    
+
     if (type != null) {
       categories = categories.where((cat) => cat['type'] == type).toList();
     }
-    
+
     // Sort by displayOrder
-    categories.sort((a, b) => (a['displayOrder'] ?? 0).compareTo(b['displayOrder'] ?? 0));
-    
+    categories.sort(
+      (a, b) => (a['displayOrder'] ?? 0).compareTo(b['displayOrder'] ?? 0),
+    );
+
     return categories;
   }
 
@@ -353,10 +366,15 @@ class DatabaseService {
     CloudSyncHook.markDirty();
   }
 
-  static Future<String> addCategory(String name, int icon, int color, String type) async {
+  static Future<String> addCategory(
+    String name,
+    int icon,
+    int color,
+    String type,
+  ) async {
     final box = Hive.box(categoriesBox);
     final id = 'cat_${DateTime.now().millisecondsSinceEpoch}';
-    
+
     // Get current max order
     final categories = getCategories();
     int maxOrder = 0;
@@ -365,7 +383,7 @@ class DatabaseService {
         maxOrder = cat['displayOrder'];
       }
     }
-    
+
     final timestamp = _now();
     await box.put(id, {
       'id': id,
@@ -381,7 +399,10 @@ class DatabaseService {
     return id;
   }
 
-  static Future<void> updateCategory(String categoryId, Map<String, dynamic> updates) async {
+  static Future<void> updateCategory(
+    String categoryId,
+    Map<String, dynamic> updates,
+  ) async {
     final box = Hive.box(categoriesBox);
     final category = _asMap(box.get(categoryId));
     if (category != null) {
@@ -399,7 +420,9 @@ class DatabaseService {
   }
 
   // Update category order positions (0..n-1 for the given list)
-  static Future<void> updateCategoryOrders(List<Map<String, dynamic>> categories) async {
+  static Future<void> updateCategoryOrders(
+    List<Map<String, dynamic>> categories,
+  ) async {
     final box = Hive.box(categoriesBox);
     for (int i = 0; i < categories.length; i++) {
       categories[i]['displayOrder'] = i;
@@ -416,15 +439,20 @@ class DatabaseService {
   /// [applyAutoSave] is false when the caller is the auto-save itself or an
   /// import: an imported income must not silently spawn a deposit that the
   /// file never contained.
-  static Future<String> addTransaction(Map<String, dynamic> transaction, {String? createdAt, bool applyAutoSave = true}) async {
+  static Future<String> addTransaction(
+    Map<String, dynamic> transaction, {
+    String? createdAt,
+    bool applyAutoSave = true,
+  }) async {
     final box = Hive.box(transactionsBox);
-    final id = 'tx_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(1000)}';
+    final id =
+        'tx_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(1000)}';
     transaction['id'] = id;
     transaction['createdAt'] = createdAt ?? DateTime.now().toIso8601String();
-    
+
     transaction['updatedAt'] = _now();
     await box.put(id, transaction);
-    
+
     // Update wallet balances
     await _updateWalletBalances(transaction);
 
@@ -442,7 +470,9 @@ class DatabaseService {
   /// Sekali per minggu, bukan sekali per transaksi: pemasukan user datang
   /// dalam dua potongan (rekening + tunai) di hari yang sama, dan memotong
   /// dua kali akan menyisihkan dua kali lipat dari yang direncanakan.
-  static Future<void> _applyAutoSaveRule(Map<String, dynamic> transaction) async {
+  static Future<void> _applyAutoSaveRule(
+    Map<String, dynamic> transaction,
+  ) async {
     if (transaction['type'] != 'income') return;
 
     final plan = getWeeklyPlan();
@@ -462,12 +492,17 @@ class DatabaseService {
     final at = raw == null
         ? DateTime.now()
         : (DateTime.tryParse(raw.toString()) ?? DateTime.now());
-    final weekStart = DateTime(at.year, at.month, at.day)
-        .subtract(Duration(days: at.weekday - DateTime.monday));
+    final weekStart = DateTime(
+      at.year,
+      at.month,
+      at.day,
+    ).subtract(Duration(days: at.weekday - DateTime.monday));
     final end = weekStart.add(const Duration(days: 7));
     final alreadySaved = getTransactions(goalId: goalId).any((tx) {
       if (tx['description'] != 'Sisihan otomatis') return false;
-      final d = DateTime.tryParse((tx['dateTime'] ?? tx['createdAt']).toString());
+      final d = DateTime.tryParse(
+        (tx['dateTime'] ?? tx['createdAt']).toString(),
+      );
       return d != null && !d.isBefore(weekStart) && d.isBefore(end);
     });
     if (alreadySaved) return;
@@ -498,20 +533,24 @@ class DatabaseService {
     }, applyAutoSave: false);
   }
 
-  static Future<void> updateTransaction(String transactionId, Map<String, dynamic> updatedTransaction) async {
+  static Future<void> updateTransaction(
+    String transactionId,
+    Map<String, dynamic> updatedTransaction,
+  ) async {
     final box = Hive.box(transactionsBox);
     final oldTransaction = _asMap(box.get(transactionId));
-    
+
     if (oldTransaction != null) {
       // Reverse old transaction balance changes
       await _reverseWalletBalances(oldTransaction);
-      
+
       // Update transaction
       updatedTransaction['id'] = transactionId;
-      updatedTransaction['createdAt'] = oldTransaction['createdAt']; // Keep original creation time
+      updatedTransaction['createdAt'] =
+          oldTransaction['createdAt']; // Keep original creation time
       updatedTransaction['updatedAt'] = _now();
       await box.put(transactionId, updatedTransaction);
-      
+
       // Apply new transaction balance changes
       await _updateWalletBalances(updatedTransaction);
       CloudSyncHook.markDirty();
@@ -521,22 +560,24 @@ class DatabaseService {
   static Future<void> deleteTransaction(String transactionId) async {
     final box = Hive.box(transactionsBox);
     final transaction = _asMap(box.get(transactionId));
-    
+
     if (transaction != null) {
       // Reverse balance changes
       await _reverseWalletBalances(transaction);
-      
+
       // Delete transaction
       await box.delete(transactionId);
       CloudSyncHook.markDirty();
     }
   }
 
-  static Future<void> _reverseWalletBalances(Map<String, dynamic> transaction) async {
+  static Future<void> _reverseWalletBalances(
+    Map<String, dynamic> transaction,
+  ) async {
     final type = transaction['type'];
     final amount = transaction['amount'];
     final walletId = transaction['walletId'];
-    
+
     if (type == 'income') {
       // Reverse income: subtract from wallet
       final wallet = getWallet(walletId);
@@ -552,20 +593,23 @@ class DatabaseService {
     } else if (type == 'transfer') {
       // Reverse transfer
       final destinationWalletId = transaction['destinationWalletId'];
-      
+
       final sourceWallet = getWallet(walletId);
       final destWallet = getWallet(destinationWalletId);
-      
+
       if (sourceWallet != null && destWallet != null) {
         await updateWalletBalance(walletId, sourceWallet['balance'] + amount);
-        await updateWalletBalance(destinationWalletId, destWallet['balance'] - amount);
+        await updateWalletBalance(
+          destinationWalletId,
+          destWallet['balance'] - amount,
+        );
       }
     } else if (type == 'goal_deposit') {
       // Reverse deposit: add back to wallet, subtract from goal
       final goalId = transaction['goalId'];
       final wallet = getWallet(walletId);
       final goal = getGoal(goalId);
-      
+
       if (wallet != null) {
         await updateWalletBalance(walletId, wallet['balance'] + amount);
       }
@@ -578,7 +622,7 @@ class DatabaseService {
       final goalId = transaction['goalId'];
       final wallet = getWallet(walletId);
       final goal = getGoal(goalId);
-      
+
       if (wallet != null) {
         await updateWalletBalance(walletId, wallet['balance'] - amount);
       }
@@ -589,11 +633,13 @@ class DatabaseService {
     }
   }
 
-  static Future<void> _updateWalletBalances(Map<String, dynamic> transaction) async {
+  static Future<void> _updateWalletBalances(
+    Map<String, dynamic> transaction,
+  ) async {
     final type = transaction['type'];
     final amount = transaction['amount'];
     final walletId = transaction['walletId'];
-    
+
     if (type == 'income') {
       // Income: tambah ke wallet yang dipilih
       final wallet = getWallet(walletId);
@@ -608,20 +654,23 @@ class DatabaseService {
       }
     } else if (type == 'transfer') {
       final destinationWalletId = transaction['destinationWalletId'];
-      
+
       final sourceWallet = getWallet(walletId);
       final destWallet = getWallet(destinationWalletId);
-      
+
       if (sourceWallet != null && destWallet != null) {
         await updateWalletBalance(walletId, sourceWallet['balance'] - amount);
-        await updateWalletBalance(destinationWalletId, destWallet['balance'] + amount);
+        await updateWalletBalance(
+          destinationWalletId,
+          destWallet['balance'] + amount,
+        );
       }
     } else if (type == 'goal_deposit') {
       // Deposit to goal: kurangi dari wallet, tambah ke goal
       final goalId = transaction['goalId'];
       final wallet = getWallet(walletId);
       final goal = getGoal(goalId);
-      
+
       if (wallet != null && goal != null) {
         await updateWalletBalance(walletId, wallet['balance'] - amount);
         await updateGoalAmount(goalId, goal['currentAmount'] + amount);
@@ -631,7 +680,7 @@ class DatabaseService {
       final goalId = transaction['goalId'];
       final wallet = getWallet(walletId);
       final goal = getGoal(goalId);
-      
+
       if (wallet != null && goal != null) {
         await updateWalletBalance(walletId, wallet['balance'] + amount);
         await updateGoalAmount(goalId, goal['currentAmount'] - amount);
@@ -639,27 +688,36 @@ class DatabaseService {
     }
   }
 
-  static List<Map<String, dynamic>> getTransactions({String? walletId, String? goalId}) {
+  static List<Map<String, dynamic>> getTransactions({
+    String? walletId,
+    String? goalId,
+  }) {
     final box = Hive.box(transactionsBox);
     var transactions = _mapList(box.values);
-    
+
     if (walletId != null) {
-      transactions = transactions.where((tx) => 
-        tx['walletId'] == walletId || tx['destinationWalletId'] == walletId
-      ).toList();
+      transactions = transactions
+          .where(
+            (tx) =>
+                tx['walletId'] == walletId ||
+                tx['destinationWalletId'] == walletId,
+          )
+          .toList();
     }
-    
+
     if (goalId != null) {
-      transactions = transactions.where((tx) => tx['goalId'] == goalId).toList();
+      transactions = transactions
+          .where((tx) => tx['goalId'] == goalId)
+          .toList();
     }
-    
+
     // Sort by createdAt (actual creation time) descending - newest first
     transactions.sort((a, b) {
       final aTime = DateTime.parse(a['createdAt']);
       final bTime = DateTime.parse(b['createdAt']);
       return bTime.compareTo(aTime); // Descending order
     });
-    
+
     return transactions;
   }
 
@@ -714,11 +772,7 @@ class DatabaseService {
       return profile;
     }
     // Default profile
-    return {
-      'name': 'John Doe',
-      'email': 'john.doe@email.com',
-      'phone': '',
-    };
+    return {'name': 'John Doe', 'email': 'john.doe@email.com', 'phone': ''};
   }
 
   static Future<void> updateProfile(Map<String, dynamic> profile) async {
@@ -731,7 +785,7 @@ class DatabaseService {
   // Export/Import operations
   static Map<String, dynamic> exportAllData() {
     return {
-      'version': '1.0.12',
+      'version': kAppVersion,
       'exportDate': DateTime.now().toUtc().toIso8601String(),
       'profile': _jsonSafe(getProfile()),
       'wallets': _jsonSafe(getWallets()),
@@ -855,7 +909,13 @@ class DatabaseService {
   }
 
   static String _stampOf(Map<String, dynamic> m) {
-    for (final k in ['updatedAt', 'createdAt', 'at', 'joinedAt', 'exportDate']) {
+    for (final k in [
+      'updatedAt',
+      'createdAt',
+      'at',
+      'joinedAt',
+      'exportDate',
+    ]) {
       final v = m[k];
       if (v != null && v.toString().trim().isNotEmpty) return v.toString();
     }
@@ -871,7 +931,8 @@ class DatabaseService {
       final local = getProfile();
       final localStamp = _stampOf(local);
       final remoteStamp = _stampOf(remoteProfile);
-      final takeRemote = _boolFreshProfile(local) ||
+      final takeRemote =
+          _boolFreshProfile(local) ||
           (remoteStamp.isNotEmpty &&
               (localStamp.isEmpty || remoteStamp.compareTo(localStamp) > 0));
       if (takeRemote) {
@@ -942,7 +1003,8 @@ class DatabaseService {
   }
 
   // Alias for Google Drive service
-  static Future<void> importData(Map<String, dynamic> data) => importAllData(data);
+  static Future<void> importData(Map<String, dynamic> data) =>
+      importAllData(data);
 
   // Clear all data
   static Future<void> clearAllData() async {
@@ -964,10 +1026,17 @@ class DatabaseService {
     return _asMap(box.get(id));
   }
 
-  static Future<String> addGoal(String name, int icon, int color, double targetAmount, DateTime? deadline, String? description) async {
+  static Future<String> addGoal(
+    String name,
+    int icon,
+    int color,
+    double targetAmount,
+    DateTime? deadline,
+    String? description,
+  ) async {
     final box = Hive.box(goalsBox);
     final id = 'goal_${DateTime.now().millisecondsSinceEpoch}';
-    
+
     final timestamp = _now();
     await box.put(id, {
       'id': id,
@@ -985,7 +1054,10 @@ class DatabaseService {
     return id;
   }
 
-  static Future<void> updateGoal(String goalId, Map<String, dynamic> updates) async {
+  static Future<void> updateGoal(
+    String goalId,
+    Map<String, dynamic> updates,
+  ) async {
     final box = Hive.box(goalsBox);
     final goal = _asMap(box.get(goalId));
     if (goal != null) {
@@ -1052,7 +1124,8 @@ class DatabaseService {
   }) async {
     final box = Hive.box(budgetsBox);
     final existing = getBudgetForCategory(categoryId);
-    final id = existing?['id'] ?? 'budget_${DateTime.now().millisecondsSinceEpoch}';
+    final id =
+        existing?['id'] ?? 'budget_${DateTime.now().millisecondsSinceEpoch}';
     await box.put(id, {
       'id': id,
       'categoryId': categoryId,
@@ -1086,7 +1159,8 @@ class DatabaseService {
         ? Map<String, dynamic>.from(raw)
         : <String, dynamic>{};
     return {
-      'weeklyIncomeTarget': (plan['weeklyIncomeTarget'] as num?)?.toDouble() ?? 0.0,
+      'weeklyIncomeTarget':
+          (plan['weeklyIncomeTarget'] as num?)?.toDouble() ?? 0.0,
       'weeklySpendLimit': (plan['weeklySpendLimit'] as num?)?.toDouble() ?? 0.0,
       'autoSaveEnabled': plan['autoSaveEnabled'] as bool? ?? false,
       'autoSaveAmount': (plan['autoSaveAmount'] as num?)?.toDouble() ?? 0.0,

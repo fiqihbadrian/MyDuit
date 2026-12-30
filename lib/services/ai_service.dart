@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'ai_actions.dart';
 import 'ai_config.dart';
 import 'database_service.dart';
+import 'icon_catalog.dart';
 import 'weekly_cycle.dart';
 
 class AiException implements Exception {
@@ -31,17 +32,17 @@ class AiMessage {
     this.status = 'none',
     List<String>? results,
     this.raw = '',
-  })  : actions = actions ?? <AiAction>[],
-        results = results ?? <String>[];
+  }) : actions = actions ?? <AiAction>[],
+       results = results ?? <String>[];
 
   Map<String, dynamic> toMap() => {
-        'role': role,
-        'text': text,
-        'actions': actions.map((a) => a.toMap()).toList(),
-        'status': status,
-        'results': results,
-        'raw': raw,
-      };
+    'role': role,
+    'text': text,
+    'actions': actions.map((a) => a.toMap()).toList(),
+    'status': status,
+    'results': results,
+    'raw': raw,
+  };
 
   factory AiMessage.fromMap(Map<String, dynamic> m) {
     final rawActions = m['actions'];
@@ -51,9 +52,9 @@ class AiMessage {
       text: (m['text'] ?? '').toString(),
       actions: rawActions is List
           ? rawActions
-              .map((e) => AiAction.tryParse(e))
-              .whereType<AiAction>()
-              .toList()
+                .map((e) => AiAction.tryParse(e))
+                .whereType<AiAction>()
+                .toList()
           : <AiAction>[],
       status: (m['status'] ?? 'none').toString(),
       results: rawResults is List
@@ -68,7 +69,11 @@ class AiReply {
   final String reply;
   final List<AiAction> actions;
   final String raw;
-  const AiReply({required this.reply, required this.actions, required this.raw});
+  const AiReply({
+    required this.reply,
+    required this.actions,
+    required this.raw,
+  });
 }
 
 class AiService {
@@ -123,11 +128,11 @@ Kamu bisa MELAKUKAN SEMUA hal lewat "actions" (usulan perubahan data):
 - add_transaction: {"type":"income|expense|transfer|goal_deposit|goal_withdraw","amount":15000,"walletId":"...","categoryId":"...","description":"...","dateTime":"2026-12-30T12:00:00","destinationWalletId":"...","goalId":"..."}
 - update_transaction: {"id":"tx_...","changes":{"amount":...,"description":...,"categoryId":...,"walletId":...,"dateTime":...}}
 - delete_transaction: {"id":"tx_..."}
-- add_category: {"name":"...","type":"expense|income"}
-- update_category: {"id":"cat_...","changes":{"name":"..."}}
+- add_category: {"name":"...","type":"expense|income","icon":"coffee"}
+- update_category: {"id":"cat_...","changes":{"name":"...","icon":"restaurant"}}
 - delete_category: {"id":"cat_..."}
-- add_wallet: {"name":"...","balance":0}
-- update_wallet: {"id":"wallet_...","changes":{"name":"...","balance":...}}
+- add_wallet: {"name":"...","balance":0,"icon":"savings"}
+- update_wallet: {"id":"wallet_...","changes":{"name":"...","balance":...,"icon":"account_balance"}}
 - delete_wallet: {"id":"wallet_..."}
 - add_goal: {"name":"...","targetAmount":250000,"deadline":"2027-01-31","description":"..."}
 - update_goal: {"id":"goal_...","changes":{"name":...,"targetAmount":...,"currentAmount":...,"deadline":...}}
@@ -156,6 +161,13 @@ ATURAN WAJIB:
    Kalau user cerita beberapa transaksi sekaligus, buat beberapa actions sekaligus.
 6. Untuk income berulang mingguan yang auto-save belum nyala, ingatkan singkat di reply (boleh sekalian usul set_weekly_plan).
 7. Tanggal hari ini dipakai untuk mengisi dateTime kalau user bilang "tadi"/"hari ini"; pakai format ISO 8601 (waktu lokal user, WIB).
+8. Kategori dan dompet punya ikon. Kalau user minta ganti/tambah ikon, isi "icon" dengan
+   nama ikon Material lowercase snake_case (mis. "coffee", "local_cafe", "restaurant",
+   "directions_car", "shopping_bag", "savings", "account_balance", "wallet", "pets",
+   "home", "rocket_launch"). Nama Indonesia umum juga dikenali (mis. "kopi", "makan",
+   "mobil", "tabungan", "bank", "dompet", "belanja", "olahraga").
+   Untuk ganti ikon saja cukup update_category/update_wallet dengan changes {"icon":"..."}.
+   Semua ikon Material didukung, jadi pilih nama yang paling cocok dengan permintaan user.
 ''';
 
   /// Ringkasan data user untuk konteks model. Hanya data keuangan pribadi
@@ -163,17 +175,39 @@ ATURAN WAJIB:
   static String buildContext() {
     final b = StringBuffer();
     final now = DateTime.now();
-    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    const days = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
     ];
-    b.writeln('DATA PENGGUNA (sekarang: ${days[now.weekday - 1]}, '
-        '${now.day} ${months[now.month - 1]} ${now.year} '
-        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')})');
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    b.writeln(
+      'DATA PENGGUNA (sekarang: ${days[now.weekday - 1]}, '
+      '${now.day} ${months[now.month - 1]} ${now.year} '
+      '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')})',
+    );
 
     final profile = DatabaseService.getProfile();
-    b.writeln('Profil: nama=${profile['name'] ?? ''}; email=${profile['email'] ?? ''}');
+    b.writeln(
+      'Profil: nama=${profile['name'] ?? ''}; email=${profile['email'] ?? ''}',
+    );
 
     final wallets = DatabaseService.getWallets();
     final wNames = <String, String>{};
@@ -181,9 +215,16 @@ ATURAN WAJIB:
     for (final w in wallets) {
       final id = w['id'].toString();
       wNames[id] = (w['name'] ?? '').toString();
-      b.writeln('- $id | ${w['name']} | saldo ${AiActions.rupiah((w['balance'] as num?) ?? 0)}');
+      final icon =
+          IconCatalog.nameForCodePoint((w['icon'] as num?)?.toInt()) ??
+          '${w['icon'] ?? ''}';
+      b.writeln(
+        '- $id | ${w['name']} | saldo ${AiActions.rupiah((w['balance'] as num?) ?? 0)} | ikon $icon',
+      );
     }
-    b.writeln('Total saldo: ${AiActions.rupiah(DatabaseService.getTotalBalance())}');
+    b.writeln(
+      'Total saldo: ${AiActions.rupiah(DatabaseService.getTotalBalance())}',
+    );
 
     final cats = DatabaseService.getCategories();
     final cNames = <String, String>{};
@@ -199,8 +240,13 @@ ATURAN WAJIB:
         final id = c['id'].toString();
         cNames[id] = (c['name'] ?? '').toString();
         final budget = budgetByCat[id];
-        b.writeln('- $id | ${c['name']}'
-            '${budget != null ? ' | anggaran ${AiActions.rupiah(budget)}/minggu' : ''}');
+        final icon =
+            IconCatalog.nameForCodePoint((c['icon'] as num?)?.toInt()) ??
+            '${c['icon'] ?? ''}';
+        b.writeln(
+          '- $id | ${c['name']} | ikon $icon'
+          '${budget != null ? ' | anggaran ${AiActions.rupiah(budget)}/minggu' : ''}',
+        );
       }
     }
 
@@ -213,28 +259,36 @@ ATURAN WAJIB:
       final cur = ((g['currentAmount'] as num?) ?? 0).toDouble();
       final target = ((g['targetAmount'] as num?) ?? 0).toDouble();
       final dl = g['deadline']?.toString();
-      b.writeln('- $id | ${g['name']} | terkumpul ${AiActions.rupiah(cur)} '
-          'dari ${AiActions.rupiah(target)} '
-          '${dl != null && dl.isNotEmpty ? '| deadline ${dl.substring(0, dl.length.clamp(0, 10))}' : ''}');
+      b.writeln(
+        '- $id | ${g['name']} | terkumpul ${AiActions.rupiah(cur)} '
+        'dari ${AiActions.rupiah(target)} '
+        '${dl != null && dl.isNotEmpty ? '| deadline ${dl.substring(0, dl.length.clamp(0, 10))}' : ''}',
+      );
     }
 
     final plan = DatabaseService.getWeeklyPlan();
-    final goalName = gNames[plan['autoSaveGoalId']] ?? (plan['autoSaveGoalId']?.toString() ?? '-');
-    b.writeln('Rencana mingguan: autoSave=${plan['autoSaveEnabled']}; '
-        'autoSaveAmount=${plan['autoSaveAmount']}; autoSaveGoal=$goalName; '
-        'weekStartsOn=${plan['weekStartsOn']}; '
-        'weeklyIncomeTarget=${plan['weeklyIncomeTarget']}; '
-        'weeklySpendLimit=${plan['weeklySpendLimit']}');
+    final goalName =
+        gNames[plan['autoSaveGoalId']] ??
+        (plan['autoSaveGoalId']?.toString() ?? '-');
+    b.writeln(
+      'Rencana mingguan: autoSave=${plan['autoSaveEnabled']}; '
+      'autoSaveAmount=${plan['autoSaveAmount']}; autoSaveGoal=$goalName; '
+      'weekStartsOn=${plan['weekStartsOn']}; '
+      'weeklyIncomeTarget=${plan['weeklyIncomeTarget']}; '
+      'weeklySpendLimit=${plan['weeklySpendLimit']}',
+    );
 
     try {
       final ws = WeeklyCycle.startOfWeek(now);
       final st = WeeklyCycle.stat(ws);
-      b.writeln('Minggu ini (${ws.year}-${ws.month}-${ws.day}): '
-          'pemasukan ${AiActions.rupiah(st.income)}, '
-          'pengeluaran ${AiActions.rupiah(st.expense)}, '
-          'disisihkan ${AiActions.rupiah(st.saved)}, '
-          'sisa ${AiActions.rupiah(st.net)}, '
-          'sisa hari ${st.daysLeft}');
+      b.writeln(
+        'Minggu ini (${ws.year}-${ws.month}-${ws.day}): '
+        'pemasukan ${AiActions.rupiah(st.income)}, '
+        'pengeluaran ${AiActions.rupiah(st.expense)}, '
+        'disisihkan ${AiActions.rupiah(st.saved)}, '
+        'sisa ${AiActions.rupiah(st.net)}, '
+        'sisa hari ${st.daysLeft}',
+      );
       final txs = DatabaseService.getTransactions();
       final spent = <String, double>{};
       for (final tx in txs) {
@@ -243,18 +297,23 @@ ATURAN WAJIB:
         final d = DateTime.tryParse(raw?.toString() ?? '');
         if (d == null || !WeeklyCycle.isInWeek(d, ws)) continue;
         final cid = tx['categoryId']?.toString() ?? '-';
-        spent[cid] = (spent[cid] ?? 0) + ((tx['amount'] as num?) ?? 0).toDouble();
+        spent[cid] =
+            (spent[cid] ?? 0) + ((tx['amount'] as num?) ?? 0).toDouble();
       }
       if (spent.isNotEmpty) {
-        b.writeln('Pengeluaran minggu ini per kategori: '
-            '${spent.entries.map((e) => '${cNames[e.key] ?? e.key}=${AiActions.rupiah(e.value)}').join(', ')}');
+        b.writeln(
+          'Pengeluaran minggu ini per kategori: '
+          '${spent.entries.map((e) => '${cNames[e.key] ?? e.key}=${AiActions.rupiah(e.value)}').join(', ')}',
+        );
       }
     } catch (_) {
       // data minggu belum lengkap — abaikan
     }
 
-    b.writeln('Bulan ini: pemasukan ${AiActions.rupiah(DatabaseService.getMonthlyIncome())}, '
-        'pengeluaran ${AiActions.rupiah(DatabaseService.getMonthlyExpense())}');
+    b.writeln(
+      'Bulan ini: pemasukan ${AiActions.rupiah(DatabaseService.getMonthlyIncome())}, '
+      'pengeluaran ${AiActions.rupiah(DatabaseService.getMonthlyExpense())}',
+    );
 
     final all = DatabaseService.getTransactions();
     all.sort((a, b) {
@@ -267,18 +326,22 @@ ATURAN WAJIB:
     for (final tx in recent) {
       final id = tx['id'].toString();
       final date = (tx['dateTime'] ?? tx['createdAt'] ?? '').toString();
-      final dateShort = date.length >= 16 ? date.substring(0, 16).replaceAll('T', ' ') : date;
+      final dateShort = date.length >= 16
+          ? date.substring(0, 16).replaceAll('T', ' ')
+          : date;
       final amt = ((tx['amount'] as num?) ?? 0).toDouble();
       final wid = tx['walletId']?.toString() ?? '';
       final cid = tx['categoryId']?.toString() ?? '';
       final gid = tx['goalId']?.toString() ?? '';
       final dest = tx['destinationWalletId']?.toString() ?? '';
-      b.writeln('- $id | $dateShort | ${tx['type']} | ${AiActions.rupiah(amt)} '
-          '| ${wNames[wid] ?? wid}'
-          '${dest.isNotEmpty ? ' -> ${wNames[dest] ?? dest}' : ''} '
-          '| ${cNames[cid] ?? cid}'
-          '${gid.isNotEmpty ? ' | target ${gNames[gid] ?? gid}' : ''} '
-          '| ${tx['description'] ?? ''}');
+      b.writeln(
+        '- $id | $dateShort | ${tx['type']} | ${AiActions.rupiah(amt)} '
+        '| ${wNames[wid] ?? wid}'
+        '${dest.isNotEmpty ? ' -> ${wNames[dest] ?? dest}' : ''} '
+        '| ${cNames[cid] ?? cid}'
+        '${gid.isNotEmpty ? ' | target ${gNames[gid] ?? gid}' : ''} '
+        '| ${tx['description'] ?? ''}',
+      );
     }
 
     return b.toString();
@@ -289,14 +352,13 @@ ATURAN WAJIB:
   static Future<AiReply> send(List<AiMessage> history) async {
     if (!AiConfig.isConfigured) {
       throw AiException(
-          'API key AI belum diisi di lib/services/ai_config.dart.');
+        'API key AI belum diisi di lib/services/ai_config.dart.',
+      );
     }
 
+    await IconCatalog.ensureLoaded();
     final messages = <Map<String, String>>[
-      {
-        'role': 'system',
-        'content': '$_instructions\n\n${buildContext()}',
-      },
+      {'role': 'system', 'content': '$_instructions\n\n${buildContext()}'},
       for (final m in history)
         {
           'role': m.role,
@@ -342,7 +404,8 @@ ATURAN WAJIB:
         }
       } catch (_) {}
       throw AiException(
-          'Server AI menolak (${res.statusCode})${detail.isEmpty ? '' : ': $detail'}');
+        'Server AI menolak (${res.statusCode})${detail.isEmpty ? '' : ': $detail'}',
+      );
     }
 
     dynamic data;
@@ -370,7 +433,11 @@ ATURAN WAJIB:
 
     content = content.trim();
     if (content.isEmpty) {
-      return AiReply(reply: 'Maaf, saya belum bisa menjawab. Coba ulangi.', actions: const [], raw: content);
+      return AiReply(
+        reply: 'Maaf, saya belum bisa menjawab. Coba ulangi.',
+        actions: const [],
+        raw: content,
+      );
     }
 
     final parsed = _parseReply(content);
@@ -398,10 +465,8 @@ ATURAN WAJIB:
         return AiReply(reply: text, actions: const [], raw: content);
       }
       final reply = (map['reply'] ?? map['message'] ?? '').toString().trim();
-      dynamic rawActions = map['actions'] ??
-          map['aksi'] ??
-          map['action'] ??
-          map['tools'];
+      dynamic rawActions =
+          map['actions'] ?? map['aksi'] ?? map['action'] ?? map['tools'];
       if (rawActions is String) {
         try {
           rawActions = jsonDecode(rawActions);
@@ -410,24 +475,27 @@ ATURAN WAJIB:
       if (rawActions is Map) {
         final asMap = Map<String, dynamic>.from(rawActions);
         final keys = asMap.keys.map((k) => k.toString()).toSet();
-        final looksLikeSingle = keys.any((k) =>
-            k == 'tool' ||
-            k == 'action' ||
-            k == 'tool_name' ||
-            k == 'name' ||
-            k == 'arguments' ||
-            k == 'args');
-        if (!looksLikeSingle && asMap.isNotEmpty &&
+        final looksLikeSingle = keys.any(
+          (k) =>
+              k == 'tool' ||
+              k == 'action' ||
+              k == 'tool_name' ||
+              k == 'name' ||
+              k == 'arguments' ||
+              k == 'args',
+        );
+        if (!looksLikeSingle &&
+            asMap.isNotEmpty &&
             keys.every(AiAction.knownTools.contains)) {
           rawActions = [
             for (final e in asMap.entries)
-              {'tool': e.key.toString(), 'args': e.value}
+              {'tool': e.key.toString(), 'args': e.value},
           ];
         } else if (!looksLikeSingle && asMap.length == 1) {
           final onlyKey = asMap.keys.first.toString();
           if (AiAction.knownTools.contains(onlyKey)) {
             rawActions = [
-              {'tool': onlyKey, 'args': asMap[onlyKey]}
+              {'tool': onlyKey, 'args': asMap[onlyKey]},
             ];
           } else {
             rawActions = [asMap];
@@ -446,7 +514,10 @@ ATURAN WAJIB:
       return AiReply(
         reply: reply.isEmpty && actions.isEmpty ? text : reply,
         actions: actions,
-        raw: jsonEncode({'reply': reply, 'actions': actions.map((a) => a.toMap()).toList()}),
+        raw: jsonEncode({
+          'reply': reply,
+          'actions': actions.map((a) => a.toMap()).toList(),
+        }),
       );
     } catch (_) {
       return AiReply(reply: text, actions: const [], raw: content);

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import 'database_service.dart';
+import 'icon_catalog.dart';
 
 /// Satu usulan perubahan data dari AI.
 ///
@@ -168,10 +169,7 @@ class AiAction {
       if (a.length == 1) {
         final k = a.keys.first.toString();
         if (knownTools.contains(k)) {
-          return AiAction(
-            tool: k,
-            args: _parseArgsValue(a[k]),
-          );
+          return AiAction(tool: k, args: _parseArgsValue(a[k]));
         }
       }
     }
@@ -218,7 +216,9 @@ class AiAction {
     }
     // Kalau args sendiri menyimpan tool.
     if (tool.isEmpty) {
-      final nestedTool = (args['tool'] ?? args['action'] ?? '').toString().trim();
+      final nestedTool = (args['tool'] ?? args['action'] ?? '')
+          .toString()
+          .trim();
       if (knownTools.contains(nestedTool)) {
         tool = nestedTool;
         args.remove('tool');
@@ -239,10 +239,8 @@ class AiActions {
 
   // ------------------------------------------------------------ formatting
 
-  static String rupiah(num n) => 'Rp ${n.toStringAsFixed(0).replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-        (Match m) => '${m[1]}.',
-      )}';
+  static String rupiah(num n) =>
+      'Rp ${n.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
 
   static String _typeLabel(String type) {
     switch (type) {
@@ -279,7 +277,10 @@ class AiActions {
       }
     }
     final t = raw.toLowerCase();
-    if (t == 'income' || t == 'pemasukan' || t == 'masuk' || t == 'uang masuk') {
+    if (t == 'income' ||
+        t == 'pemasukan' ||
+        t == 'masuk' ||
+        t == 'uang masuk') {
       return 'income';
     }
     if (t == 'expense' ||
@@ -296,7 +297,10 @@ class AiActions {
         t == 'tabung') {
       return 'goal_deposit';
     }
-    if (t == 'goal_withdraw' || t == 'withdraw' || t == 'tarik' || t == 'ambil') {
+    if (t == 'goal_withdraw' ||
+        t == 'withdraw' ||
+        t == 'tarik' ||
+        t == 'ambil') {
       return 'goal_withdraw';
     }
     return t.isEmpty ? 'expense' : t;
@@ -304,7 +308,14 @@ class AiActions {
 
   static String _normalizeCatType(Map<String, dynamic> a) {
     String raw = '';
-    for (final k in ['categoryType', 'catType', 'kind', 'jenis', 'tipe', 'type']) {
+    for (final k in [
+      'categoryType',
+      'catType',
+      'kind',
+      'jenis',
+      'tipe',
+      'type',
+    ]) {
       final v = (a[k] ?? '').toString().trim();
       if (v.isNotEmpty && v != 'add_category' && v != 'update_category') {
         raw = v;
@@ -320,7 +331,8 @@ class AiActions {
   static String _str(Map<String, dynamic> a, List<String> keys) {
     for (final k in keys) {
       final v = a[k];
-      if (v != null && v.toString().trim().isNotEmpty) return v.toString().trim();
+      if (v != null && v.toString().trim().isNotEmpty)
+        return v.toString().trim();
     }
     return '';
   }
@@ -330,7 +342,10 @@ class AiActions {
       final v = a[k];
       if (v is num) return v.toDouble();
       if (v is String) {
-        final cleaned = v.replaceAll(RegExp(r'[^0-9.,-]'), '').replaceAll('.', '').replaceAll(',', '.');
+        final cleaned = v
+            .replaceAll(RegExp(r'[^0-9.,-]'), '')
+            .replaceAll('.', '')
+            .replaceAll(',', '.');
         final p = double.tryParse(cleaned);
         if (p != null) return p;
       }
@@ -359,6 +374,45 @@ class AiActions {
     return DateTime.tryParse(s);
   }
 
+  static Object? _iconRaw(Map<String, dynamic> a) {
+    for (final k in [
+      'icon',
+      'iconName',
+      'icon_name',
+      'ikon',
+      'simbol',
+      'symbol',
+      'iconCodePoint',
+      'icon_code_point',
+      'iconCode',
+      'icon_code',
+      'kode_ikon',
+    ]) {
+      final v = a[k];
+      if (v is num) return v;
+      if (v is Map) {
+        final inner = v['name'] ?? v['value'] ?? v['icon'];
+        if (inner != null && inner.toString().trim().isNotEmpty) return inner;
+      }
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+    return null;
+  }
+
+  static String? _iconLabel(Map<String, dynamic> a) {
+    final raw = _iconRaw(a);
+    if (raw == null) return null;
+    final cp = IconCatalog.lookup(raw);
+    return IconCatalog.nameForCodePoint(cp) ?? raw.toString();
+  }
+
+  static Future<int?> _resolveIconArg(Map<String, dynamic> a) async {
+    final raw = _iconRaw(a);
+    if (raw == null) return null;
+    await IconCatalog.ensureLoaded();
+    return IconCatalog.lookup(raw);
+  }
+
   // ------------------------------------------------------------ lookup
 
   static Map<String, dynamic>? _resolveWallet(String key) {
@@ -384,8 +438,9 @@ class AiActions {
       if (c['id'] == key) return c;
     }
     final k = key.toLowerCase();
-    Iterable<Map<String, dynamic>> pool =
-        type == null ? cats : cats.where((c) => c['type'] == type);
+    Iterable<Map<String, dynamic>> pool = type == null
+        ? cats
+        : cats.where((c) => c['type'] == type);
     for (final c in pool) {
       if ((c['name'] ?? '').toString().toLowerCase() == k) return c;
     }
@@ -434,14 +489,20 @@ class AiActions {
       case 'add_transaction':
         final type = _normalizeType(a);
         final amount = _numArg(a, ['amount', 'nominal', 'jumlah']) ?? 0;
-        final wallet = _resolveWallet(_str(a, ['walletId', 'wallet', 'dompet']));
-        final dest =
-            _resolveWallet(_str(a, ['destinationWalletId', 'destinationWallet', 'toWallet']));
-        final cat = _resolveCategory(_str(a, ['categoryId', 'category', 'kategori']),
-            type: type == 'income' ? 'income' : 'expense');
+        final wallet = _resolveWallet(
+          _str(a, ['walletId', 'wallet', 'dompet']),
+        );
+        final dest = _resolveWallet(
+          _str(a, ['destinationWalletId', 'destinationWallet', 'toWallet']),
+        );
+        final cat = _resolveCategory(
+          _str(a, ['categoryId', 'category', 'kategori']),
+          type: type == 'income' ? 'income' : 'expense',
+        );
         final goal = _resolveGoal(_str(a, ['goalId', 'goal', 'target']));
         final desc = _str(a, ['description', 'desc', 'catatan', 'note']);
-        final at = _dateArg(a, ['dateTime', 'date', 'tanggal']) ?? DateTime.now();
+        final at =
+            _dateArg(a, ['dateTime', 'date', 'tanggal']) ?? DateTime.now();
         final parts = <String>[
           'Catat ${_typeLabel(type)} ${rupiah(amount)}',
           if (desc.isNotEmpty) '· "$desc"',
@@ -468,11 +529,28 @@ class AiActions {
             : 'Hapus transaksi "${tx['description'] ?? ''}" ${rupiah((tx['amount'] as num?) ?? 0)}';
 
       case 'add_category':
+        final icon = _iconLabel(a);
         return 'Tambah kategori ${_str(a, ['name', 'nama'])} '
-            '(${_normalizeCatType(a) == 'income' ? 'pemasukan' : 'pengeluaran'})';
+            '(${_normalizeCatType(a) == 'income' ? 'pemasukan' : 'pengeluaran'})'
+            '${icon != null ? ' · ikon $icon' : ''}';
 
       case 'update_category':
-        return 'Ubah kategori ${_str(a, ['name', 'nama']).isEmpty ? _str(a, ['id']) : _str(a, ['name', 'nama'])}';
+        final c = _resolveCategory(_str(a, ['id', 'categoryId']));
+        final changes = a['changes'] is Map
+            ? Map<String, dynamic>.from(a['changes'] as Map)
+            : a;
+        final name = _str(changes, ['name', 'nama']);
+        final icon = _iconLabel(changes);
+        final typeChanged = changes.containsKey('type');
+        final detail = <String>[
+          if (name.isNotEmpty) 'nama: $name',
+          if (icon != null) 'ikon: $icon',
+          if (typeChanged)
+            'tipe: ${_normalizeCatType(changes) == 'income' ? 'pemasukan' : 'pengeluaran'}',
+        ];
+        final label = c?['name'] ?? _str(a, ['name', 'nama']);
+        return 'Ubah kategori ${label.isEmpty ? _str(a, ['id', 'categoryId']) : label}'
+            '${detail.isEmpty ? '' : ' · ${detail.join(', ')}'}';
 
       case 'delete_category':
         final c = _resolveCategory(_str(a, ['id', 'categoryId']));
@@ -480,12 +558,26 @@ class AiActions {
 
       case 'add_wallet':
         final bal = _numArg(a, ['balance', 'initialBalance', 'saldo']) ?? 0;
+        final icon = _iconLabel(a);
         return 'Tambah dompet ${_str(a, ['name', 'nama'])}'
-            '${bal > 0 ? ' · saldo awal ${rupiah(bal)}' : ''}';
+            '${bal > 0 ? ' · saldo awal ${rupiah(bal)}' : ''}'
+            '${icon != null ? ' · ikon $icon' : ''}';
 
       case 'update_wallet':
         final w = _resolveWallet(_str(a, ['id', 'walletId']));
-        return 'Ubah dompet ${w?['name'] ?? _str(a, ['id', 'walletId'])}';
+        final changes = a['changes'] is Map
+            ? Map<String, dynamic>.from(a['changes'] as Map)
+            : a;
+        final name = _str(changes, ['name', 'nama']);
+        final icon = _iconLabel(changes);
+        final bal = _numArg(changes, ['balance', 'saldo']);
+        final detail = <String>[
+          if (name.isNotEmpty) 'nama: $name',
+          if (icon != null) 'ikon: $icon',
+          if (bal != null) 'saldo: ${rupiah(bal)}',
+        ];
+        return 'Ubah dompet ${w?['name'] ?? _str(a, ['id', 'walletId'])}'
+            '${detail.isEmpty ? '' : ' · ${detail.join(', ')}'}';
 
       case 'delete_wallet':
         final w = _resolveWallet(_str(a, ['id', 'walletId']));
@@ -504,22 +596,30 @@ class AiActions {
         return 'Hapus target ${g?['name'] ?? _str(a, ['id', 'goalId'])}';
 
       case 'set_budget':
-        final c = _resolveCategory(_str(a, ['categoryId', 'category', 'kategori']),
-            type: 'expense');
+        final c = _resolveCategory(
+          _str(a, ['categoryId', 'category', 'kategori']),
+          type: 'expense',
+        );
         final amount = _numArg(a, ['amount', 'limit', 'nominal']) ?? 0;
         return 'Anggaran ${c?['name'] ?? _str(a, ['categoryId', 'category', 'kategori'])} '
             '${rupiah(amount)}/minggu';
 
       case 'delete_budget':
-        final c = _resolveCategory(_str(a, ['categoryId', 'category', 'kategori']),
-            type: 'expense');
+        final c = _resolveCategory(
+          _str(a, ['categoryId', 'category', 'kategori']),
+          type: 'expense',
+        );
         return 'Hapus anggaran ${c?['name'] ?? _str(a, ['categoryId', 'category', 'kategori'])}';
 
       case 'set_weekly_plan':
         final plan = DatabaseService.getWeeklyPlan();
         final parts = <String>[];
         if (a.containsKey('autoSaveEnabled')) {
-          parts.add(a['autoSaveEnabled'] == true ? 'auto-sisih AKTIF' : 'auto-sisih MATI');
+          parts.add(
+            a['autoSaveEnabled'] == true
+                ? 'auto-sisih AKTIF'
+                : 'auto-sisih MATI',
+          );
         }
         final amt = _numArg(a, ['autoSaveAmount']);
         if (amt != null) parts.add('sisihkan ${rupiah(amt)}/minggu');
@@ -529,11 +629,15 @@ class AiActions {
           parts.add('ke target ${g?['name'] ?? goalKey}');
         }
         final incomeTarget = _numArg(a, ['weeklyIncomeTarget']);
-        if (incomeTarget != null) parts.add('target pemasukan ${rupiah(incomeTarget)}');
+        if (incomeTarget != null)
+          parts.add('target pemasukan ${rupiah(incomeTarget)}');
         final spendLimit = _numArg(a, ['weeklySpendLimit']);
-        if (spendLimit != null) parts.add('batas belanja ${rupiah(spendLimit)}');
+        if (spendLimit != null)
+          parts.add('batas belanja ${rupiah(spendLimit)}');
         if (a.containsKey('weekStartsOn')) {
-          parts.add('minggu mulai hari ${_dayName(_intArg(a, ['weekStartsOn']) ?? (plan['weekStartsOn'] as int?) ?? 1)}');
+          parts.add(
+            'minggu mulai hari ${_dayName(_intArg(a, ['weekStartsOn']) ?? (plan['weekStartsOn'] as int?) ?? 1)}',
+          );
         }
         return 'Atur rencana mingguan: ${parts.isEmpty ? '(tidak ada perubahan)' : parts.join(', ')}';
 
@@ -551,14 +655,33 @@ class AiActions {
 
   static String _shortDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   static String _dayName(int weekday) {
-    const names = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const names = [
+      '',
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
+    ];
     return (weekday >= 1 && weekday <= 7) ? names[weekday] : 'Senin';
   }
 
@@ -604,8 +727,10 @@ class AiActions {
       case 'set_budget':
         return _applySetBudget(a);
       case 'delete_budget':
-        final c = _resolveCategory(_str(a, ['categoryId', 'category', 'kategori']),
-            type: 'expense');
+        final c = _resolveCategory(
+          _str(a, ['categoryId', 'category', 'kategori']),
+          type: 'expense',
+        );
         if (c == null) return 'Kategori tidak ditemukan.';
         await DatabaseService.deleteBudget(c['id'] as String);
         return 'Anggaran ${c['name']} dihapus.';
@@ -633,24 +758,29 @@ class AiActions {
       final wallets = DatabaseService.getWallets();
       if (wallets.isEmpty) throw Exception('Belum ada dompet.');
       throw Exception(
-          'Dompet "${_str(a, ['walletId', 'wallet', 'dompet'])}" tidak ditemukan. '
-          'Pilihan: ${wallets.map((e) => '${e['name']} (${e['id']})').join(', ')}');
+        'Dompet "${_str(a, ['walletId', 'wallet', 'dompet'])}" tidak ditemukan. '
+        'Pilihan: ${wallets.map((e) => '${e['name']} (${e['id']})').join(', ')}',
+      );
     }
 
     String? destId;
     if (type == 'transfer') {
       final d = _resolveWallet(
-          _str(a, ['destinationWalletId', 'destinationWallet', 'toWallet']));
+        _str(a, ['destinationWalletId', 'destinationWallet', 'toWallet']),
+      );
       if (d == null) throw Exception('Dompet tujuan tidak ditemukan.');
-      if (d['id'] == w['id']) throw Exception('Dompet tujuan sama dengan sumber.');
+      if (d['id'] == w['id'])
+        throw Exception('Dompet tujuan sama dengan sumber.');
       destId = d['id'] as String;
     }
 
     Map<String, dynamic>? cat;
     final catKey = _str(a, ['categoryId', 'category', 'kategori']);
     if (catKey.isNotEmpty) {
-      cat = _resolveCategory(catKey,
-          type: (type == 'income') ? 'income' : 'expense');
+      cat = _resolveCategory(
+        catKey,
+        type: (type == 'income') ? 'income' : 'expense',
+      );
     }
 
     String? goalId;
@@ -658,8 +788,10 @@ class AiActions {
       final g = _resolveGoal(_str(a, ['goalId', 'goal', 'target']));
       if (g == null) {
         final goals = DatabaseService.getGoals();
-        throw Exception('Target tabungan tidak ditemukan. '
-            'Pilihan: ${goals.map((e) => '${e['name']} (${e['id']})').join(', ')}');
+        throw Exception(
+          'Target tabungan tidak ditemukan. '
+          'Pilihan: ${goals.map((e) => '${e['name']} (${e['id']})').join(', ')}',
+        );
       }
       goalId = g['id'] as String;
     }
@@ -690,9 +822,11 @@ class AiActions {
   static Future<String> _applyUpdateTransaction(Map<String, dynamic> a) async {
     final tx = _resolveTx(_str(a, ['id', 'transactionId']));
     if (tx == null) return 'Transaksi tidak ditemukan.';
-    final changes = a['changes'] is Map
-        ? Map<String, dynamic>.from(a['changes'] as Map)
-        : Map<String, dynamic>.from(a)..remove('id');
+    final changes =
+        a['changes'] is Map
+              ? Map<String, dynamic>.from(a['changes'] as Map)
+              : Map<String, dynamic>.from(a)
+          ..remove('id');
     final merged = Map<String, dynamic>.from(tx);
 
     if (changes.containsKey('type')) {
@@ -716,8 +850,10 @@ class AiActions {
     }
     final ck = _str(changes, ['categoryId', 'category', 'kategori']);
     if (ck.isNotEmpty) {
-      final c = _resolveCategory(ck,
-          type: merged['type'] == 'income' ? 'income' : 'expense');
+      final c = _resolveCategory(
+        ck,
+        type: merged['type'] == 'income' ? 'income' : 'expense',
+      );
       if (c == null) throw Exception('Kategori "$ck" tidak ditemukan.');
       merged['categoryId'] = c['id'];
     }
@@ -749,17 +885,14 @@ class AiActions {
     final name = _str(a, ['name', 'nama']);
     if (name.isEmpty) throw Exception('Nama kategori kosong.');
     final type = _normalizeCatType(a);
-    final existing = DatabaseService.getCategories()
-        .where((c) => (c['name'] ?? '').toString().toLowerCase() == name.toLowerCase());
+    final existing = DatabaseService.getCategories().where(
+      (c) => (c['name'] ?? '').toString().toLowerCase() == name.toLowerCase(),
+    );
     for (final c in existing) {
       if (c['type'] == type) return 'Kategori $name sudah ada.';
     }
-    final id = await DatabaseService.addCategory(
-      name,
-      Icons.category.codePoint,
-      0xFFAFCBEE,
-      type,
-    );
+    final icon = await _resolveIconArg(a) ?? Icons.category.codePoint;
+    final id = await DatabaseService.addCategory(name, icon, 0xFFAFCBEE, type);
     return 'Kategori $name ditambahkan ($id).';
   }
 
@@ -767,15 +900,25 @@ class AiActions {
     final c = _resolveCategory(_str(a, ['id', 'categoryId']));
     if (c == null) return 'Kategori tidak ditemukan.';
     final upd = <String, dynamic>{};
-    final changes = a['changes'] is Map
-        ? Map<String, dynamic>.from(a['changes'] as Map)
-        : Map<String, dynamic>.from(a)..remove('id');
+    final changes =
+        a['changes'] is Map
+              ? Map<String, dynamic>.from(a['changes'] as Map)
+              : Map<String, dynamic>.from(a)
+          ..remove('id');
     final name = _str(changes, ['name', 'nama']);
     if (name.isNotEmpty) upd['name'] = name;
     if (changes.containsKey('type')) {
       upd['type'] = _normalizeCatType(changes);
     }
     if (changes.containsKey('color')) upd['color'] = changes['color'];
+    final iconRaw = _iconRaw(changes);
+    if (iconRaw != null) {
+      final icon = await _resolveIconArg(changes);
+      if (icon == null) {
+        return 'Ikon "$iconRaw" tidak dikenali. Pakai nama icon Material, mis. coffee, restaurant, savings.';
+      }
+      upd['icon'] = icon;
+    }
     if (upd.isEmpty) return 'Tidak ada perubahan.';
     await DatabaseService.updateCategory(c['id'] as String, upd);
     return 'Kategori ${c['name']} diperbarui.';
@@ -785,26 +928,33 @@ class AiActions {
     final name = _str(a, ['name', 'nama']);
     if (name.isEmpty) throw Exception('Nama dompet kosong.');
     final bal = _numArg(a, ['balance', 'initialBalance', 'saldo']) ?? 0;
-    final id = await DatabaseService.addWallet(
-      name,
-      Icons.account_balance_wallet.codePoint,
-      0xFFAFCBEE,
-      bal,
-    );
+    final icon =
+        await _resolveIconArg(a) ?? Icons.account_balance_wallet.codePoint;
+    final id = await DatabaseService.addWallet(name, icon, 0xFFAFCBEE, bal);
     return 'Dompet $name ditambahkan dengan saldo ${rupiah(bal)} ($id).';
   }
 
   static Future<String> _applyUpdateWallet(Map<String, dynamic> a) async {
     final w = _resolveWallet(_str(a, ['id', 'walletId']));
     if (w == null) return 'Dompet tidak ditemukan.';
-    final changes = a['changes'] is Map
-        ? Map<String, dynamic>.from(a['changes'] as Map)
-        : Map<String, dynamic>.from(a)..remove('id');
+    final changes =
+        a['changes'] is Map
+              ? Map<String, dynamic>.from(a['changes'] as Map)
+              : Map<String, dynamic>.from(a)
+          ..remove('id');
     final upd = <String, dynamic>{};
     final name = _str(changes, ['name', 'nama']);
     if (name.isNotEmpty) upd['name'] = name;
     final bal = _numArg(changes, ['balance', 'saldo']);
     if (bal != null) upd['balance'] = bal;
+    final iconRaw = _iconRaw(changes);
+    if (iconRaw != null) {
+      final icon = await _resolveIconArg(changes);
+      if (icon == null) {
+        return 'Ikon "$iconRaw" tidak dikenali. Pakai nama icon Material, mis. wallet, savings, account_balance.';
+      }
+      upd['icon'] = icon;
+    }
     if (upd.isEmpty) return 'Tidak ada perubahan.';
     await DatabaseService.updateWallet(w['id'] as String, upd);
     return 'Dompet ${w['name']} diperbarui.';
@@ -831,9 +981,11 @@ class AiActions {
   static Future<String> _applyUpdateGoal(Map<String, dynamic> a) async {
     final g = _resolveGoal(_str(a, ['id', 'goalId']));
     if (g == null) return 'Target tidak ditemukan.';
-    final changes = a['changes'] is Map
-        ? Map<String, dynamic>.from(a['changes'] as Map)
-        : Map<String, dynamic>.from(a)..remove('id');
+    final changes =
+        a['changes'] is Map
+              ? Map<String, dynamic>.from(a['changes'] as Map)
+              : Map<String, dynamic>.from(a)
+          ..remove('id');
     final upd = <String, dynamic>{};
     final name = _str(changes, ['name', 'nama']);
     if (name.isNotEmpty) upd['name'] = name;
@@ -859,8 +1011,10 @@ class AiActions {
     final c = _resolveCategory(key, type: 'expense');
     if (c == null) {
       final cats = DatabaseService.getCategories(type: 'expense');
-      throw Exception('Kategori "$key" tidak ditemukan. '
-          'Pilihan: ${cats.map((e) => '${e['name']} (${e['id']})').join(', ')}');
+      throw Exception(
+        'Kategori "$key" tidak ditemukan. '
+        'Pilihan: ${cats.map((e) => '${e['name']} (${e['id']})').join(', ')}',
+      );
     }
     final amount = _numArg(a, ['amount', 'limit', 'nominal']) ?? 0;
     if (amount < 0) throw Exception('Anggaran tidak boleh negatif.');

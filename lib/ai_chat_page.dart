@@ -108,8 +108,10 @@ class _AiChatPageState extends State<AiChatPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: SanityColors.surfaceCard,
-        title: const Text('Hapus riwayat chat?',
-            style: TextStyle(color: SanityColors.ink, fontSize: 17)),
+        title: const Text(
+          'Hapus riwayat chat?',
+          style: TextStyle(color: SanityColors.ink, fontSize: 17),
+        ),
         content: const Text(
           'Riwayat percakapan dengan AI dihapus. Data keuangan kamu tidak ikut berubah.',
           style: TextStyle(color: SanityColors.body, fontSize: 13),
@@ -117,7 +119,10 @@ class _AiChatPageState extends State<AiChatPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: SanityColors.body)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: SanityColors.body),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -148,8 +153,10 @@ class _AiChatPageState extends State<AiChatPage> {
           children: [
             Icon(controller.icon, size: 18, color: SanityColors.primary),
             const SizedBox(width: 8),
-            const Text('Asisten AI',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            const Text(
+              'Asisten AI',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
         actions: [
@@ -161,7 +168,8 @@ class _AiChatPageState extends State<AiChatPage> {
           IconButton(
             tooltip: 'Hapus riwayat',
             icon: const Icon(Icons.delete_outline, size: 20),
-            onPressed: controller.messages.isEmpty ||
+            onPressed:
+                controller.messages.isEmpty ||
                     controller.thinking ||
                     controller.isBusyAction
                 ? null
@@ -178,7 +186,8 @@ class _AiChatPageState extends State<AiChatPage> {
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
                     itemCount:
-                        controller.messages.length + (controller.thinking ? 1 : 0),
+                        controller.messages.length +
+                        (controller.thinking ? 1 : 0),
                     itemBuilder: (context, i) {
                       if (i >= controller.messages.length) {
                         return _buildTyping();
@@ -204,8 +213,7 @@ class _AiChatPageState extends State<AiChatPage> {
             color: SanityColors.primary.withOpacity(0.14),
             shape: BoxShape.circle,
           ),
-          child: Icon(_controller.icon,
-              color: SanityColors.primary, size: 26),
+          child: Icon(_controller.icon, color: SanityColors.primary, size: 26),
         ),
         const SizedBox(height: 14),
         const Text(
@@ -221,15 +229,20 @@ class _AiChatPageState extends State<AiChatPage> {
           'Tulis apa yang baru kamu beli atau terima, atau minta aku '
           'membuat kategori, target tabungan, anggaran, dan lainnya. '
           'Setiap perubahan data minta persetujuanmu dulu (Setuju / Tolak).',
-          style: TextStyle(color: SanityColors.body, fontSize: 13, height: 1.45),
+          style: TextStyle(
+            color: SanityColors.body,
+            fontSize: 13,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 20),
         const Text(
           'Coba tulis:',
           style: TextStyle(
-              color: SanityColors.stone,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600),
+            color: SanityColors.stone,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 8),
         for (final s in _suggestions)
@@ -240,7 +253,10 @@ class _AiChatPageState extends State<AiChatPage> {
               borderRadius: BorderRadius.circular(16),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: SanityColors.surfaceCard,
                   borderRadius: BorderRadius.circular(16),
@@ -248,7 +264,10 @@ class _AiChatPageState extends State<AiChatPage> {
                 ),
                 child: Text(
                   s,
-                  style: const TextStyle(color: SanityColors.body, fontSize: 13),
+                  style: const TextStyle(
+                    color: SanityColors.body,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),
@@ -283,11 +302,15 @@ class _AiChatPageState extends State<AiChatPage> {
                 width: 13,
                 height: 13,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: SanityColors.primary),
+                  strokeWidth: 2,
+                  color: SanityColors.primary,
+                ),
               ),
               const SizedBox(width: 9),
-              const Text('AI sedang berpikir...',
-                  style: TextStyle(color: SanityColors.body, fontSize: 12.5)),
+              const Text(
+                'AI sedang berpikir...',
+                style: TextStyle(color: SanityColors.body, fontSize: 12.5),
+              ),
             ],
           ),
         ),
@@ -306,8 +329,7 @@ class _AiChatPageState extends State<AiChatPage> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxBubble),
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
                 color: SanityColors.primary,
                 borderRadius: const BorderRadius.only(
@@ -343,8 +365,10 @@ class _AiChatPageState extends State<AiChatPage> {
             children: [
               if (m.text.trim().isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
                   decoration: BoxDecoration(
                     color: SanityColors.surfaceCard,
                     borderRadius: const BorderRadius.only(
@@ -400,14 +424,14 @@ class _AiChatPageState extends State<AiChatPage> {
                 pending
                     ? Icons.fact_check_outlined
                     : (m.status == 'applied'
-                        ? Icons.check_circle_rounded
-                        : Icons.cancel_rounded),
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded),
                 size: 16,
                 color: pending
                     ? SanityColors.primary
                     : (m.status == 'applied'
-                        ? SanityColors.success
-                        : SanityColors.stone),
+                          ? SanityColors.success
+                          : SanityColors.stone),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -415,16 +439,16 @@ class _AiChatPageState extends State<AiChatPage> {
                   pending
                       ? 'Menunggu persetujuanmu'
                       : (m.status == 'applied'
-                          ? 'Sudah disetujui'
-                          : (m.results.isNotEmpty
-                              ? 'Gagal dijalankan'
-                              : 'Ditolak')),
+                            ? 'Sudah disetujui'
+                            : (m.results.isNotEmpty
+                                  ? 'Gagal dijalankan'
+                                  : 'Ditolak')),
                   style: TextStyle(
                     color: pending
                         ? SanityColors.primary
                         : (m.status == 'applied'
-                            ? SanityColors.success
-                            : SanityColors.stone),
+                              ? SanityColors.success
+                              : SanityColors.stone),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -441,7 +465,11 @@ class _AiChatPageState extends State<AiChatPage> {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 5),
-                    child: Icon(Icons.circle, size: 5, color: SanityColors.stone),
+                    child: Icon(
+                      Icons.circle,
+                      size: 5,
+                      color: SanityColors.stone,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -465,7 +493,10 @@ class _AiChatPageState extends State<AiChatPage> {
                 child: Text(
                   '• $r',
                   style: const TextStyle(
-                      color: SanityColors.body, fontSize: 11.5, height: 1.3),
+                    color: SanityColors.body,
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
                 ),
               ),
           ],
@@ -484,9 +515,13 @@ class _AiChatPageState extends State<AiChatPage> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text('Setuju',
-                        style:
-                            TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    child: const Text(
+                      'Setuju',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -523,65 +558,72 @@ class _AiChatPageState extends State<AiChatPage> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  minLines: 1,
-                  maxLines: 4,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _send(),
-                  style: const TextStyle(color: SanityColors.ink, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    hintText: 'Cerita transaksi atau minta tolong apa saja...',
-                    hintStyle:
-                        const TextStyle(color: SanityColors.stone, fontSize: 13),
-                    filled: true,
-                    fillColor: SanityColors.surfaceCard,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: SanityColors.dividerDark),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+            decoration: BoxDecoration(
+              color: SanityColors.surfaceCard,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: SanityColors.dividerDark),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    style: const TextStyle(
+                      color: SanityColors.ink,
+                      fontSize: 13.5,
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: SanityColors.dividerDark),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: SanityColors.primary),
+                    decoration: const InputDecoration(
+                      hintText:
+                          'Cerita transaksi atau minta tolong apa saja...',
+                      hintStyle: TextStyle(
+                        color: SanityColors.stone,
+                        fontSize: 13,
+                      ),
+                      filled: false,
+                      isDense: true,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: blocked ? null : () => _send(),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: blocked ? SanityColors.stone : SanityColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: blocked
-                      ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
+                const SizedBox(width: 4),
+                GestureDetector(
+                  onTap: blocked ? null : () => _send(),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: blocked
+                          ? SanityColors.stone
+                          : SanityColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: blocked
+                        ? const Padding(
+                            padding: EdgeInsets.all(11),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: SanityColors.onPrimary,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.arrow_upward_rounded,
                             color: SanityColors.onPrimary,
+                            size: 20,
                           ),
-                        )
-                      : const Icon(Icons.arrow_upward_rounded,
-                          color: SanityColors.onPrimary, size: 21),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

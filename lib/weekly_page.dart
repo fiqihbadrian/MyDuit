@@ -176,8 +176,11 @@ class _WeeklyPageState extends State<WeeklyPage> {
                       color: SanityColors.primary.withOpacity(0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(controller.icon,
-                        size: 18, color: SanityColors.primary),
+                    child: Icon(
+                      controller.icon,
+                      size: 18,
+                      color: SanityColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   const Expanded(
@@ -192,8 +195,10 @@ class _WeeklyPageState extends State<WeeklyPage> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withOpacity(0.14),
                       borderRadius: BorderRadius.circular(999),
@@ -215,8 +220,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
                             unread
                                 ? Icons.mark_chat_unread_rounded
                                 : (pendingApproval
-                                    ? Icons.fact_check_outlined
-                                    : Icons.chat_bubble_outline_rounded),
+                                      ? Icons.fact_check_outlined
+                                      : Icons.chat_bubble_outline_rounded),
                             size: 11,
                             color: statusColor,
                           ),
@@ -244,68 +249,71 @@ class _WeeklyPageState extends State<WeeklyPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _aiInput,
-                      minLines: 1,
-                      maxLines: 3,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _sendAiFromWeekly(),
-                      style: const TextStyle(
-                          color: SanityColors.ink, fontSize: 13),
-                      decoration: InputDecoration(
-                        hintText: 'Tanya AI soal minggu ini...',
-                        hintStyle: const TextStyle(
-                            color: SanityColors.stone, fontSize: 12.5),
-                        filled: true,
-                        fillColor: SanityColors.canvas,
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: SanityColors.hairline),
+              Container(
+                padding: const EdgeInsets.fromLTRB(13, 3, 3, 3),
+                decoration: BoxDecoration(
+                  color: SanityColors.canvas,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: SanityColors.hairline),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _aiInput,
+                        minLines: 1,
+                        maxLines: 3,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _sendAiFromWeekly(),
+                        style: const TextStyle(
+                          color: SanityColors.ink,
+                          fontSize: 13,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: SanityColors.hairline),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: SanityColors.primary),
+                        decoration: const InputDecoration(
+                          hintText: 'Tanya AI soal minggu ini...',
+                          hintStyle: TextStyle(
+                            color: SanityColors.stone,
+                            fontSize: 12.5,
+                          ),
+                          filled: false,
+                          isDense: true,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 11),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: busy ? null : () => _sendAiFromWeekly(),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color:
-                            busy ? SanityColors.stone : SanityColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: busy
-                          ? const Padding(
-                              padding: EdgeInsets.all(11),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: busy ? null : () => _sendAiFromWeekly(),
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: busy
+                              ? SanityColors.stone
+                              : SanityColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: busy
+                            ? const Padding(
+                                padding: EdgeInsets.all(10),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: SanityColors.onPrimary,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.arrow_upward_rounded,
                                 color: SanityColors.onPrimary,
+                                size: 19,
                               ),
-                            )
-                          : const Icon(Icons.arrow_upward_rounded,
-                              color: SanityColors.onPrimary, size: 20),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -326,9 +334,13 @@ class _WeeklyPageState extends State<WeeklyPage> {
                     style: TextButton.styleFrom(
                       foregroundColor: SanityColors.primary,
                       textStyle: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -430,8 +442,11 @@ class _WeeklyPageState extends State<WeeklyPage> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 13, color: SanityColors.stone),
+              const Icon(
+                Icons.calendar_today_outlined,
+                size: 13,
+                color: SanityColors.stone,
+              ),
               const SizedBox(width: SanitySpacing.xs + 2),
               Text(
                 WeeklyCycle.label(s.weekStart),
@@ -463,9 +478,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
   Widget _verdictCard(WeeklyStat s) {
     final free = s.freeToSpend;
     final positive = free >= 0;
-    final headline = positive
-        ? 'Rp ${_rp(free)}'
-        : '-Rp ${_rp(free.abs())}';
+    final headline = positive ? 'Rp ${_rp(free)}' : '-Rp ${_rp(free.abs())}';
 
     return Container(
       width: double.infinity,
@@ -558,7 +571,9 @@ class _WeeklyPageState extends State<WeeklyPage> {
           children: [
             Expanded(
               flex: (spendPart * 1000).round().clamp(1, 1000),
-              child: ColoredBox(color: SanityColors.onPrimary.withValues(alpha: 0.75)),
+              child: ColoredBox(
+                color: SanityColors.onPrimary.withValues(alpha: 0.75),
+              ),
             ),
             Expanded(
               flex: (savePart * 1000).round().clamp(0, 1000),
@@ -599,11 +614,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
         return sb.compareTo(sa);
       });
 
-    return Column(
-      children: [
-        for (final b in ordered) _budgetRow(b),
-      ],
-    );
+    return Column(children: [for (final b in ordered) _budgetRow(b)]);
   }
 
   Widget _budgetRow(Map<String, dynamic> budget) {
@@ -635,8 +646,10 @@ class _WeeklyPageState extends State<WeeklyPage> {
           Row(
             children: [
               Icon(
-                IconData(cat?['icon'] ?? Icons.category.codePoint,
-                    fontFamily: 'MaterialIcons'),
+                IconData(
+                  cat?['icon'] ?? Icons.category.codePoint,
+                  fontFamily: 'MaterialIcons',
+                ),
                 size: 18,
                 color: color,
               ),
@@ -713,7 +726,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
     final recentSaves = history.take(4).where((h) => h.saved > 0).toList();
     final avgSave = recentSaves.isEmpty
         ? autoSave
-        : recentSaves.fold<double>(0, (a, b) => a + b.saved) / recentSaves.length;
+        : recentSaves.fold<double>(0, (a, b) => a + b.saved) /
+              recentSaves.length;
 
     String weeksToGoal = '—';
     if (goal != null && avgSave > 0) {
@@ -814,11 +828,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
                   ],
                 ),
               ),
-              Container(
-                width: 1,
-                height: 32,
-                color: SanityColors.hairline,
-              ),
+              Container(width: 1, height: 32, color: SanityColors.hairline),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: SanitySpacing.lg),
@@ -867,8 +877,10 @@ class _WeeklyPageState extends State<WeeklyPage> {
         Row(
           children: [
             Icon(
-              IconData(goal['icon'] ?? Icons.flag.codePoint,
-                  fontFamily: 'MaterialIcons'),
+              IconData(
+                goal['icon'] ?? Icons.flag.codePoint,
+                fontFamily: 'MaterialIcons',
+              ),
               size: 15,
               color: color,
             ),
@@ -904,9 +916,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
         ),
         const SizedBox(height: SanitySpacing.xs + 2),
         Text(
-          ratio >= 1
-              ? 'Target tercapai'
-              : 'Dengan pola ini: $weeksToGoal',
+          ratio >= 1 ? 'Target tercapai' : 'Dengan pola ini: $weeksToGoal',
           style: SanityType.bodySm().copyWith(
             fontSize: 12,
             color: ratio >= 1 ? SanityColors.success : SanityColors.stone,
@@ -967,11 +977,17 @@ class _WeeklyPageState extends State<WeeklyPage> {
                         children: [
                           _bar(s.saved / maxVal, SanityColors.success, 'sisih'),
                           const SizedBox(height: 1.5),
-                          _bar(s.expense / maxVal, SanityColors.danger, 'keluar'),
+                          _bar(
+                            s.expense / maxVal,
+                            SanityColors.danger,
+                            'keluar',
+                          ),
                           const SizedBox(height: 1.5),
-                          _bar(s.income / maxVal,
-                              SanityColors.primary.withValues(alpha: 0.55),
-                              'masuk'),
+                          _bar(
+                            s.income / maxVal,
+                            SanityColors.primary.withValues(alpha: 0.55),
+                            'masuk',
+                          ),
                         ],
                       ),
                     ),
@@ -1026,6 +1042,7 @@ class _WeeklyPageState extends State<WeeklyPage> {
       ),
     );
   }
+
   Widget _legendDot(Color color, String label) {
     return Row(
       children: [

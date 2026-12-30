@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cloud_sync_hook.dart';
 import 'database_service.dart';
 import 'language_service.dart';
+import 'app_version.dart';
 
 class GoogleAuthClient extends http.BaseClient {
   final Map<String, String> _headers;
@@ -46,9 +47,7 @@ class GoogleDriveService {
   static const String _dirtyKey = 'gdrive_dirty';
 
   static final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: [
-      drive.DriveApi.driveFileScope,
-    ],
+    scopes: [drive.DriveApi.driveFileScope],
   );
 
   static GoogleSignInAccount? _currentUser;
@@ -77,8 +76,9 @@ class GoogleDriveService {
     try {
       if (!_listening) {
         _listening = true;
-        _googleSignIn.onCurrentUserChanged
-            .listen((GoogleSignInAccount? account) {
+        _googleSignIn.onCurrentUserChanged.listen((
+          GoogleSignInAccount? account,
+        ) {
           _currentUser = account;
           if (account != null) {
             unawaited(_attach(account));
@@ -159,7 +159,9 @@ class GoogleDriveService {
     }
   }
 
-  static Future<void> _seedProfileFromGoogle(GoogleSignInAccount account) async {
+  static Future<void> _seedProfileFromGoogle(
+    GoogleSignInAccount account,
+  ) async {
     final profile = DatabaseService.getProfile();
     final name = (profile['name'] ?? '').toString().trim().toLowerCase();
     final email = (profile['email'] ?? '').toString().trim();
@@ -227,7 +229,7 @@ class GoogleDriveService {
     final now = DateTime.now().toUtc();
     return {
       'format': 'myduit_full_backup',
-      'version': '1.0.12',
+      'version': kAppVersion,
       'savedAt': now.toIso8601String(),
       'data': data,
       // Field lama tetap ditulis supaya versi aplikasi sebelumnya masih bisa
@@ -300,10 +302,12 @@ class GoogleDriveService {
     final file = await _findBackupFile();
     if (file == null || file.id == null) return null;
 
-    final media = await api.files.get(
-      file.id!,
-      downloadOptions: drive.DownloadOptions.fullMedia,
-    ) as drive.Media?;
+    final media =
+        await api.files.get(
+              file.id!,
+              downloadOptions: drive.DownloadOptions.fullMedia,
+            )
+            as drive.Media?;
     if (media == null) return null;
 
     final bytes = <int>[];
@@ -339,7 +343,8 @@ class GoogleDriveService {
 
       final driveFile = drive.File()
         ..name = _fileName
-        ..description = 'MyDuit App Backup - ${DateTime.now().toUtc().toIso8601String()}'
+        ..description =
+            'MyDuit App Backup - ${DateTime.now().toUtc().toIso8601String()}'
         ..mimeType = 'application/json';
 
       final media = drive.Media(tempFile.openRead(), tempFile.lengthSync());
@@ -351,10 +356,7 @@ class GoogleDriveService {
           uploadMedia: media,
         );
       } else {
-        result = await api.files.create(
-          driveFile,
-          uploadMedia: media,
-        );
+        result = await api.files.create(driveFile, uploadMedia: media);
       }
       await _markSynced(result.modifiedTime);
       return true;

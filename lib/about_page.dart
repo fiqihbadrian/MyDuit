@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'services/app_version.dart';
 import 'theme/sanity_theme.dart';
 
 class AboutPage extends StatelessWidget {
@@ -30,10 +31,7 @@ class AboutPage extends StatelessWidget {
                 color: const Color(0xFF1C1C1E),
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: const [
-                  BoxShadow(
-                    color: SanityColors.ringFocus,
-                    spreadRadius: 2,
-                  ),
+                  BoxShadow(color: SanityColors.ringFocus, spreadRadius: 2),
                 ],
               ),
               child: ClipRRect(
@@ -42,13 +40,17 @@ class AboutPage extends StatelessWidget {
                   'assets/logo.png',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Icon(Icons.account_balance_wallet, size: 60, color: Color(0xFFAFCBEE));
+                    return const Icon(
+                      Icons.account_balance_wallet,
+                      size: 60,
+                      color: Color(0xFFAFCBEE),
+                    );
                   },
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            
+
             const Text(
               'MyUang',
               style: TextStyle(
@@ -60,10 +62,7 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Aplikasi Manajemen Keuangan Pribadi',
-              style: TextStyle(
-                fontSize: 16,
-                color: const Color(0xFFA1A1A6),
-              ),
+              style: TextStyle(fontSize: 16, color: const Color(0xFFA1A1A6)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
@@ -73,8 +72,8 @@ class AboutPage extends StatelessWidget {
                 color: const Color(0xFF1C1C1E),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text(
-                'Versi 1.0.3',
+              child: Text(
+                'Versi $kAppVersion',
                 style: TextStyle(
                   color: Color(0xFFAFCBEE),
                   fontSize: 14,
@@ -82,53 +81,55 @@ class AboutPage extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 40),
-            
+
             _buildInfoCard(
               'Tentang Aplikasi',
               'MyUang adalah aplikasi manajemen keuangan pribadi yang dirancang untuk membantu Anda mengelola uang dengan lebih baik. '
-              'Dengan antarmuka yang sederhana dan intuitif, Anda dapat mencatat setiap transaksi, memantau pengeluaran, '
-              'dan membuat keputusan finansial yang lebih bijak.\n\n'
-              'Semua data disimpan secara lokal di perangkat Anda, menjamin privasi dan keamanan data keuangan Anda.',
+                  'Dengan antarmuka yang sederhana dan intuitif, Anda dapat mencatat setiap transaksi, memantau pengeluaran, '
+                  'dan membuat keputusan finansial yang lebih bijak.\n\n'
+                  'Semua data disimpan secara lokal di perangkat Anda, menjamin privasi dan keamanan data keuangan Anda.',
               Icons.info_outline,
             ),
-            
+
             _buildInfoCard(
               'Fitur Utama',
               '• Pencatatan transaksi (Pemasukan, Pengeluaran, Transfer)\n'
-              '• Multi-wallet untuk berbagai akun\n'
-              '• Kategori yang dapat disesuaikan\n'
-              '• Analitik dan grafik interaktif\n'
-              '• Filter periode (Harian, Bulanan, Tahunan)\n'
-              '• Kalkulator built-in\n'
-              '• Export ke Excel\n'
-              '• Backup & Restore (JSON)\n'
-              '• 100% Offline, tidak perlu internet\n'
-              '• Dark mode yang nyaman di mata',
+                  '• Multi-wallet untuk berbagai akun\n'
+                  '• Kategori yang dapat disesuaikan\n'
+                  '• Analitik dan grafik interaktif\n'
+                  '• Filter periode (Harian, Bulanan, Tahunan)\n'
+                  '• Kalkulator built-in\n'
+                  '• Export ke Excel\n'
+                  '• Backup & Restore (JSON)\n'
+                  '• 100% Offline, tidak perlu internet\n'
+                  '• Dark mode yang nyaman di mata',
               Icons.star_outline,
             ),
-            
+
             _buildInfoCard(
               'Mengapa MyUang?',
               '✓ Gratis tanpa iklan\n'
-              '✓ Tidak perlu registrasi atau login\n'
-              '✓ Data tersimpan lokal (privasi terjaga)\n'
-              '✓ Tidak ada koneksi ke server eksternal\n'
-              '✓ Antarmuka sederhana dan mudah digunakan\n'
-              '✓ Fitur lengkap untuk manajemen keuangan\n'
-              '✓ Update berkala dan dukungan aktif',
+                  '✓ Tidak perlu registrasi atau login\n'
+                  '✓ Data tersimpan lokal (privasi terjaga)\n'
+                  '✓ Tidak ada koneksi ke server eksternal\n'
+                  '✓ Antarmuka sederhana dan mudah digunakan\n'
+                  '✓ Fitur lengkap untuk manajemen keuangan\n'
+                  '✓ Update berkala dan dukungan aktif',
               Icons.check_circle_outline,
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: const Color(0xFF1C1C1E),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFAFCBEE).withOpacity(0.3)),
+                border: Border.all(
+                  color: const Color(0xFFAFCBEE).withOpacity(0.3),
+                ),
               ),
               child: Column(
                 children: [
@@ -169,17 +170,14 @@ class AboutPage extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             Text(
               '© 2026 MyUang. All rights reserved.',
-              style: TextStyle(
-                fontSize: 12,
-                color: const Color(0xFF8E8E93),
-              ),
+              style: TextStyle(fontSize: 12, color: const Color(0xFF8E8E93)),
             ),
-            
+
             const SizedBox(height: 100),
           ],
         ),
