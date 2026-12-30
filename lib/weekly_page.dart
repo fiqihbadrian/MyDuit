@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ai_chat_page.dart';
+import 'services/ai_chat_controller.dart';
 import 'services/database_service.dart';
 import 'services/weekly_cycle.dart';
 import 'theme/sanity_theme.dart';
@@ -21,6 +23,7 @@ class WeeklyPage extends StatefulWidget {
 }
 
 class _WeeklyPageState extends State<WeeklyPage> {
+  final TextEditingController _aiInput = TextEditingController();
   WeeklyStat? current;
   List<WeeklyStat> history = const [];
   Map<String, dynamic> plan = const {};
@@ -31,6 +34,12 @@ class _WeeklyPageState extends State<WeeklyPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _aiInput.dispose();
+    super.dispose();
   }
 
   void _load() {
@@ -59,6 +68,298 @@ class _WeeklyPageState extends State<WeeklyPage> {
       budgets = DatabaseService.getBudgets();
       spentByCategory = spent;
     });
+  }
+
+  void _sendAiFromWeekly([String? preset]) {
+    final controller = AiChatController.instance;
+    final text = (preset ?? _aiInput.text).trim();
+    if (text.isEmpty || controller.thinking || controller.isBusyAction) return;
+    if (preset == null) _aiInput.clear();
+    FocusScope.of(context).unfocus();
+    controller.send(text);
+  }
+
+  Future<void> _openAiChat() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AiChatPage(
+          onDataChanged: () {
+            if (mounted) _load();
+          },
+        ),
+      ),
+    );
+    if (mounted) _load();
+  }
+
+  String _aiWeeklyNote(WeeklyStat s) {
+    if (s.income <= 0 && s.expense <= 0) {
+      return 'Belum ada pemasukan atau pengeluaran minggu ini. '
+          'Ceritakan transaksi pertamamu, nanti aku bantu atur sisanya.';
+    }
+    var top = '';
+    if (spentByCategory.isNotEmpty) {
+      var bestId = spentByCategory.keys.first;
+      var bestAmount = spentByCategory[bestId] ?? 0;
+      for (final e in spentByCategory.entries) {
+        if (e.value > bestAmount) {
+          bestId = e.key;
+          bestAmount = e.value;
+        }
+      }
+      final cat = DatabaseService.getCategory(bestId);
+      final name = (cat?['name'] ?? 'kategori').toString();
+      top = ' Paling banyak ke $name (Rp ${_rp(bestAmount)}).';
+    }
+    if (s.freeToSpend < 0) {
+      return 'Minggu ini sudah lewat Rp ${_rp(s.freeToSpend.abs())} '
+          'dari uang yang masuk, sisa ${s.daysLeft} hari.$top';
+    }
+    if (s.saved <= 0) {
+      return 'Sisa bebas minggu ini Rp ${_rp(s.freeToSpend)} '
+          'dengan ${s.daysLeft} hari lagi. Belum ada yang disisihkan.$top';
+    }
+    return 'Sisa bebas minggu ini Rp ${_rp(s.freeToSpend)} '
+        'dengan ${s.daysLeft} hari lagi. Sudah disisihkan Rp ${_rp(s.saved)}.$top';
+  }
+
+  Widget _aiCard(WeeklyStat s) {
+    final controller = AiChatController.instance;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final thinking = controller.thinking;
+        final busy = thinking || controller.isBusyAction;
+        var pendingApproval = false;
+        for (final m in controller.messages.reversed) {
+          if (m.role == 'assistant') {
+            pendingApproval = m.status == 'pending';
+            break;
+          }
+        }
+        final unread = controller.hasUnread;
+        String statusText;
+        Color statusColor;
+        if (thinking) {
+          statusText = 'AI sedang berpikir...';
+          statusColor = SanityColors.primary;
+        } else if (unread) {
+          statusText = pendingApproval
+              ? 'AI sudah menjawab · perlu persetujuan'
+              : 'AI sudah menjawab';
+          statusColor = SanityColors.success;
+        } else if (pendingApproval) {
+          statusText = 'Ada usulan menunggu persetujuan';
+          statusColor = SanityColors.primary;
+        } else {
+          statusText = 'Siap bantu minggu ini';
+          statusColor = SanityColors.stone;
+        }
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(SanitySpacing.lg),
+          decoration: BoxDecoration(
+            color: SanityColors.surfaceCard,
+            borderRadius: BorderRadius.circular(SanityRadius.lg),
+            border: Border.all(color: SanityColors.hairline),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: SanityColors.primary.withOpacity(0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(controller.icon,
+                        size: 18, color: SanityColors.primary),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Asisten AI · Minggu Ini',
+                      style: TextStyle(
+                        color: SanityColors.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (thinking)
+                          const SizedBox(
+                            width: 10,
+                            height: 10,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.8,
+                              color: SanityColors.primary,
+                            ),
+                          )
+                        else
+                          Icon(
+                            unread
+                                ? Icons.mark_chat_unread_rounded
+                                : (pendingApproval
+                                    ? Icons.fact_check_outlined
+                                    : Icons.chat_bubble_outline_rounded),
+                            size: 11,
+                            color: statusColor,
+                          ),
+                        const SizedBox(width: 5),
+                        Text(
+                          statusText,
+                          style: TextStyle(
+                            color: statusColor,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _aiWeeklyNote(s),
+                style: const TextStyle(
+                  color: SanityColors.body,
+                  fontSize: 12.8,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _aiInput,
+                      minLines: 1,
+                      maxLines: 3,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendAiFromWeekly(),
+                      style: const TextStyle(
+                          color: SanityColors.ink, fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: 'Tanya AI soal minggu ini...',
+                        hintStyle: const TextStyle(
+                            color: SanityColors.stone, fontSize: 12.5),
+                        filled: true,
+                        fillColor: SanityColors.canvas,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide:
+                              const BorderSide(color: SanityColors.hairline),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide:
+                              const BorderSide(color: SanityColors.hairline),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide:
+                              const BorderSide(color: SanityColors.primary),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: busy ? null : () => _sendAiFromWeekly(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color:
+                            busy ? SanityColors.stone : SanityColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: busy
+                          ? const Padding(
+                              padding: EdgeInsets.all(11),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: SanityColors.onPrimary,
+                              ),
+                            )
+                          : const Icon(Icons.arrow_upward_rounded,
+                              color: SanityColors.onPrimary, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _aiQuickChip('Ringkas minggu ini'),
+                  _aiQuickChip('Cara nabung minggu ini'),
+                ],
+              ),
+              if (controller.messages.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _openAiChat,
+                    icon: const Icon(Icons.open_in_full_rounded, size: 14),
+                    label: Text(unread ? 'Lihat jawaban' : 'Buka chat'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: SanityColors.primary,
+                      textStyle: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w600),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _aiQuickChip(String text) {
+    final controller = AiChatController.instance;
+    final blocked = controller.thinking || controller.isBusyAction;
+    return InkWell(
+      onTap: blocked ? null : () => _sendAiFromWeekly(text),
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: SanityColors.canvas,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: SanityColors.hairline),
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(color: SanityColors.body, fontSize: 11.5),
+        ),
+      ),
+    );
   }
 
   @override
@@ -90,6 +391,8 @@ class _WeeklyPageState extends State<WeeklyPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _weekBadge(current!),
+                  const SizedBox(height: SanitySpacing.lg),
+                  _aiCard(current!),
                   const SizedBox(height: SanitySpacing.lg),
                   _verdictCard(current!),
                   const SizedBox(height: SanitySpacing.xl),

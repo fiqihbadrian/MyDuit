@@ -11,6 +11,7 @@ import 'weekly_page.dart';
 import 'add_transaction_page.dart';
 import 'ai_chat_page.dart';
 import 'services/database_service.dart';
+import 'services/ai_chat_controller.dart';
 import 'services/language_service.dart';
 import 'services/app_strings.dart';
 import 'services/notification_service.dart';
@@ -25,6 +26,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DatabaseService.init();
   await LanguageService.init();
+  try {
+    await AiChatController.instance.init().timeout(const Duration(seconds: 3));
+  } catch (_) {}
   // Hubungkan hook auto-sync dan pulihkan data Google Drive sebelum UI tampil.
   try {
     await GoogleDriveService.initialize(prefetch: true)
@@ -67,12 +71,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     NotificationService.listen();
     _shareSub = NotificationService.onShare.listen(_onShared);
+    AiChatController.instance.addListener(_onAiChanged);
     _checkPinLock();
+  }
+
+  void _onAiChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _shareSub?.cancel();
+    AiChatController.instance.removeListener(_onAiChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -243,21 +253,59 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         child: currentPage,
       ),
       resizeToAvoidBottomInset: false,
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openAiChat,
-        tooltip: 'Asisten AI',
-        backgroundColor: SanityColors.primary,
-        foregroundColor: SanityColors.onPrimary,
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.auto_awesome_rounded, size: 22),
-      ),
+      floatingActionButton: _buildAiFab(),
       bottomNavigationBar: SafeArea(
         child: CustomBottomNavBar(
           currentIndex: _currentIndex,
           onTap: (index) => setState(() => _currentIndex = index),
         ),
       ),
+    );
+  }
+
+  Widget _buildAiFab() {
+    final ai = AiChatController.instance;
+    if (ai.thinking) {
+      return FloatingActionButton.extended(
+        onPressed: _openAiChat,
+        tooltip: 'AI sedang berpikir',
+        backgroundColor: SanityColors.primary,
+        foregroundColor: SanityColors.onPrimary,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        icon: const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.2,
+            color: SanityColors.onPrimary,
+          ),
+        ),
+        label: const Text('AI berpikir...',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+      );
+    }
+    if (ai.hasUnread) {
+      return FloatingActionButton.extended(
+        onPressed: _openAiChat,
+        tooltip: 'AI sudah menjawab',
+        backgroundColor: SanityColors.primary,
+        foregroundColor: SanityColors.onPrimary,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        icon: Icon(ai.icon, size: 20),
+        label: const Text('AI sudah menjawab',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+      );
+    }
+    return FloatingActionButton(
+      onPressed: _openAiChat,
+      tooltip: 'Asisten AI',
+      backgroundColor: SanityColors.primary,
+      foregroundColor: SanityColors.onPrimary,
+      elevation: 4,
+      shape: const CircleBorder(),
+      child: Icon(ai.icon, size: 22),
     );
   }
 

@@ -241,8 +241,8 @@ class AppStrings {
       _get('Could not connect Google. Try again.', 'Gagal menghubungkan Google. Coba lagi.');
   static String get googleConnectTitle => _get('Connect Google account', 'Hubungkan akun Google');
   static String get googleConnectBody =>
-      _get('Signing in with Google syncs shared savings and all your data (profile, wallets, income, savings goals) with that account. Allow Google Drive when asked so every change syncs automatically.',
-          'Masuk dengan Google membuat tabungan bareng dan semua data (profil, dompet, pemasukan, target tabungan) ikut akun itu. Izinkan Google Drive saat diminta supaya setiap perubahan tersinkron otomatis.');
+      _get('Signing in with Google syncs shared savings and all your data (profile, wallets, income, savings goals) automatically. Allow Google Drive when asked so every change is backed up.',
+          'Masuk dengan Google membuat tabungan bareng dan semua data (profil, dompet, pemasukan, target tabungan) tersinkron otomatis. Izinkan Google Drive saat diminta supaya setiap perubahan ikut tersimpan.');
   static String get googleConnectButton => _get('Connect', 'Hubungkan');
   static String get googleSyncNow => _get('Sync now', 'Sinkronkan sekarang');
   static String get googleDisconnect => _get('Disconnect', 'Putuskan');

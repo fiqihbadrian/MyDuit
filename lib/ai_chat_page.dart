@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
-import 'services/ai_actions.dart';
+import 'services/ai_chat_controller.dart';
 import 'services/ai_service.dart';
+import 'services/ai_actions.dart';
 import 'theme/sanity_theme.dart';
+import 'widgets/ai_icon_picker.dart';
 
 /// Chat dengan asisten AI.
 ///
-/// Setiap perubahan data yang diusulkan AI muncul sebagai kartu dengan tombol
-/// **Setuju** / **Tolak** — tidak ada yang ditulis ke database tanpa ditekan
-/// user.
+/// State percakapan dipegang [AiChatController] (singleton), jadi request
+/// tetap jalan walau user keluar dari halaman ini. Setiap perubahan data yang
+/// diusulkan AI muncul sebagai kartu dengan tombol **Setuju** / **Tolak** —
+/// tidak ada yang ditulis ke database tanpa ditekan user.
 class AiChatPage extends StatefulWidget {
   final VoidCallback? onDataChanged;
 
@@ -21,9 +24,9 @@ class AiChatPage extends StatefulWidget {
 class _AiChatPageState extends State<AiChatPage> {
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  final List<AiMessage> _messages = [];
-  bool _loading = false;
-  bool _busyAction = false;
+  late final AiChatController _controller;
+  int _lastCount = 0;
+  bool _lastThinking = false;
 
   static const List<String> _suggestions = [
     'Tadi beli makan siang 15rb pakai cash',
@@ -35,33 +38,39 @@ class _AiChatPageState extends State<AiChatPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _controller = AiChatController.instance;
+    _lastCount = _controller.messages.length;
+    _lastThinking = _controller.thinking;
+    _controller.setChatOpen(true);
+    _controller.addListener(_onControllerChanged);
+    _controller.ensureLoaded().then((_) {
+      if (!mounted) return;
+      _lastCount = _controller.messages.length;
+      _lastThinking = _controller.thinking;
+      setState(() {});
+      _scrollToBottom();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_onControllerChanged);
+    _controller.setChatOpen(false);
     _input.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final stored = await AiService.loadHistory();
+  void _onControllerChanged() {
     if (!mounted) return;
-    setState(() {
-      _messages
-        ..clear()
-        ..addAll(stored);
-    });
-    _scrollToBottom();
-  }
-
-  Future<void> _persist() async {
-    try {
-      await AiService.saveHistory(_messages);
-    } catch (_) {
-      // Riwayat chat gagal disimpan tidak boleh membatalkan perubahan data.
-    }
+    final count = _controller.messages.length;
+    final thinking = _controller.thinking;
+    final changed = count != _lastCount || thinking != _lastThinking;
+    _lastCount = count;
+    _lastThinking = thinking;
+    setState(() {});
+    if (changed) _scrollToBottom();
   }
 
   void _scrollToBottom() {
@@ -75,86 +84,23 @@ class _AiChatPageState extends State<AiChatPage> {
     });
   }
 
-  Future<void> _send([String? preset]) async {
+  void _send([String? preset]) {
     final text = (preset ?? _input.text).trim();
-    if (text.isEmpty || _loading || _busyAction) return;
-    _input.clear();
-    setState(() {
-      _messages.add(AiMessage(role: 'user', text: text));
-      _loading = true;
-    });
-    await _persist();
-    _scrollToBottom();
-
-    try {
-      final reply = await AiService.send(_messages);
-      if (!mounted) return;
-      setState(() {
-        _messages.add(AiMessage(
-          role: 'assistant',
-          text: reply.reply,
-          actions: reply.actions,
-          status: reply.actions.isEmpty ? 'none' : 'pending',
-          raw: reply.raw,
-        ));
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _messages.add(AiMessage(
-          role: 'assistant',
-          text: e is AiException ? e.message : 'Terjadi kesalahan saat menghubungi AI.',
-        ));
-        _loading = false;
-      });
+    if (text.isEmpty || _controller.thinking || _controller.isBusyAction) {
+      return;
     }
-    await _persist();
+    if (preset == null) _input.clear();
+    _controller.send(text);
     _scrollToBottom();
   }
 
   Future<void> _approve(AiMessage message) async {
-    if (_busyAction || message.status != 'pending') return;
-    setState(() => _busyAction = true);
-    final results = <String>[];
-    for (final action in message.actions) {
-      try {
-        results.add(await AiActions.apply(action));
-      } catch (e) {
-        results.add('Gagal: ${e.toString().replaceFirst('Exception: ', '')}');
-      }
-    }
-    final anyOk = results.any((r) => !r.startsWith('Gagal'));
-    message.status = anyOk ? 'applied' : 'rejected';
-    message.results
-      ..clear()
-      ..addAll(results);
-    if (!mounted) return;
-    setState(() {
-      _messages.add(AiMessage(
-        role: 'assistant',
-        text: anyOk
-            ? '✅ Disetujui & dijalankan:\n${results.map((r) => '• $r').join('\n')}'
-            : '❌ Gagal dijalankan:\n${results.map((r) => '• $r').join('\n')}',
-      ));
-      _busyAction = false;
-    });
-    widget.onDataChanged?.call();
-    await _persist();
-    _scrollToBottom();
+    final ok = await _controller.approve(message);
+    if (ok) widget.onDataChanged?.call();
   }
 
   Future<void> _reject(AiMessage message) async {
-    if (_busyAction || message.status != 'pending') return;
-    message.status = 'rejected';
-    setState(() {
-      _messages.add(AiMessage(
-        role: 'assistant',
-        text: '❌ Usulan ditolak. Tidak ada data yang diubah.',
-      ));
-    });
-    await _persist();
-    _scrollToBottom();
+    await _controller.reject(message);
   }
 
   Future<void> _clearHistory() async {
@@ -185,47 +131,59 @@ class _AiChatPageState extends State<AiChatPage> {
       ),
     );
     if (ok == true) {
-      await AiService.clearHistory();
-      if (!mounted) return;
-      setState(() => _messages.clear());
+      await _controller.clearHistory();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Scaffold(
       backgroundColor: SanityColors.canvas,
       appBar: AppBar(
         backgroundColor: SanityColors.canvas,
         foregroundColor: SanityColors.ink,
         elevation: 0,
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.auto_awesome_rounded, size: 18, color: SanityColors.primary),
-            SizedBox(width: 8),
-            Text('Asisten AI', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            Icon(controller.icon, size: 18, color: SanityColors.primary),
+            const SizedBox(width: 8),
+            const Text('Asisten AI',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           ],
         ),
         actions: [
           IconButton(
+            tooltip: 'Ganti ikon AI',
+            icon: const Icon(Icons.palette_outlined, size: 20),
+            onPressed: () => showAiIconPicker(context),
+          ),
+          IconButton(
             tooltip: 'Hapus riwayat',
             icon: const Icon(Icons.delete_outline, size: 20),
-            onPressed: _messages.isEmpty ? null : _clearHistory,
+            onPressed: controller.messages.isEmpty ||
+                    controller.thinking ||
+                    controller.isBusyAction
+                ? null
+                : _clearHistory,
           ),
         ],
       ),
       body: Column(
         children: [
           Expanded(
-            child: _messages.isEmpty
+            child: controller.messages.isEmpty
                 ? _buildWelcome()
                 : ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                    itemCount: _messages.length + (_loading ? 1 : 0),
+                    itemCount:
+                        controller.messages.length + (controller.thinking ? 1 : 0),
                     itemBuilder: (context, i) {
-                      if (i >= _messages.length) return _buildTyping();
-                      return _buildMessage(_messages[i]);
+                      if (i >= controller.messages.length) {
+                        return _buildTyping();
+                      }
+                      return _buildMessage(controller.messages[i]);
                     },
                   ),
           ),
@@ -246,7 +204,7 @@ class _AiChatPageState extends State<AiChatPage> {
             color: SanityColors.primary.withOpacity(0.14),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.auto_awesome_rounded,
+          child: Icon(_controller.icon,
               color: SanityColors.primary, size: 26),
         ),
         const SizedBox(height: 14),
@@ -268,7 +226,10 @@ class _AiChatPageState extends State<AiChatPage> {
         const SizedBox(height: 20),
         const Text(
           'Coba tulis:',
-          style: TextStyle(color: SanityColors.stone, fontSize: 11.5, fontWeight: FontWeight.w600),
+          style: TextStyle(
+              color: SanityColors.stone,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         for (final s in _suggestions)
@@ -299,30 +260,31 @@ class _AiChatPageState extends State<AiChatPage> {
   Widget _buildTyping() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: SanityColors.surfaceCard,
-              borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: SanityColors.surfaceCard,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: SanityColors.dividerDark),
+        ),
+        child: Row(
+          children: [
+            Icon(_controller.icon, size: 16, color: SanityColors.primary),
+            const SizedBox(width: 8),
+            const SizedBox(
+              width: 13,
+              height: 13,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: SanityColors.primary),
             ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 13,
-                  height: 13,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: SanityColors.primary),
-                ),
-                SizedBox(width: 9),
-                Text('AI sedang berpikir...',
-                    style: TextStyle(color: SanityColors.body, fontSize: 12.5)),
-              ],
+            const SizedBox(width: 9),
+            const Expanded(
+              child: Text('AI sedang berpikir...',
+                  style: TextStyle(color: SanityColors.body, fontSize: 12.5)),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -332,22 +294,19 @@ class _AiChatPageState extends State<AiChatPage> {
     if (isUser) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 300),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: SanityColors.primary,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              m.text,
-              style: const TextStyle(
-                color: SanityColors.onPrimary,
-                fontSize: 13.5,
-                height: 1.35,
-              ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: SanityColors.primary,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            m.text,
+            style: const TextStyle(
+              color: SanityColors.onPrimary,
+              fontSize: 13.5,
+              height: 1.35,
             ),
           ),
         ),
@@ -361,11 +320,11 @@ class _AiChatPageState extends State<AiChatPage> {
         children: [
           if (m.text.trim().isNotEmpty)
             Container(
-              constraints: const BoxConstraints(maxWidth: 330),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
                 color: SanityColors.surfaceCard,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: SanityColors.dividerDark),
               ),
               child: Text(
@@ -388,12 +347,13 @@ class _AiChatPageState extends State<AiChatPage> {
 
   Widget _buildProposalCard(AiMessage m) {
     final pending = m.status == 'pending';
+    final busy = _controller.isBusyAction;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: SanityColors.surfaceCard,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: pending
               ? SanityColors.primary.withOpacity(0.45)
@@ -420,20 +380,24 @@ class _AiChatPageState extends State<AiChatPage> {
                         : SanityColors.stone),
               ),
               const SizedBox(width: 7),
-              Text(
-                pending
-                    ? 'Menunggu persetujuanmu'
-                    : (m.status == 'applied'
-                        ? 'Sudah disetujui'
-                        : (m.results.isNotEmpty ? 'Gagal dijalankan' : 'Ditolak')),
-                style: TextStyle(
-                  color: pending
-                      ? SanityColors.primary
+              Expanded(
+                child: Text(
+                  pending
+                      ? 'Menunggu persetujuanmu'
                       : (m.status == 'applied'
-                          ? SanityColors.success
-                          : SanityColors.stone),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
+                          ? 'Sudah disetujui'
+                          : (m.results.isNotEmpty
+                              ? 'Gagal dijalankan'
+                              : 'Ditolak')),
+                  style: TextStyle(
+                    color: pending
+                        ? SanityColors.primary
+                        : (m.status == 'applied'
+                            ? SanityColors.success
+                            : SanityColors.stone),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -481,7 +445,7 @@ class _AiChatPageState extends State<AiChatPage> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: _busyAction ? null : () => _approve(m),
+                    onPressed: busy ? null : () => _approve(m),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: SanityColors.success,
                       foregroundColor: SanityColors.onPrimary,
@@ -491,13 +455,14 @@ class _AiChatPageState extends State<AiChatPage> {
                       ),
                     ),
                     child: const Text('Setuju',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        style:
+                            TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: _busyAction ? null : () => _reject(m),
+                    onPressed: busy ? null : () => _reject(m),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: SanityColors.body,
                       side: const BorderSide(color: SanityColors.dividerDark),
@@ -518,6 +483,7 @@ class _AiChatPageState extends State<AiChatPage> {
   }
 
   Widget _buildComposer() {
+    final blocked = _controller.thinking || _controller.isBusyAction;
     return Container(
       decoration: const BoxDecoration(
         color: SanityColors.canvas,
@@ -540,18 +506,21 @@ class _AiChatPageState extends State<AiChatPage> {
                   style: const TextStyle(color: SanityColors.ink, fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Cerita transaksi atau minta tolong apa saja...',
-                    hintStyle: const TextStyle(color: SanityColors.stone, fontSize: 13),
+                    hintStyle:
+                        const TextStyle(color: SanityColors.stone, fontSize: 13),
                     filled: true,
                     fillColor: SanityColors.surfaceCard,
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: SanityColors.dividerDark),
+                      borderSide:
+                          const BorderSide(color: SanityColors.dividerDark),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: SanityColors.dividerDark),
+                      borderSide:
+                          const BorderSide(color: SanityColors.dividerDark),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -562,18 +531,24 @@ class _AiChatPageState extends State<AiChatPage> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: _loading || _busyAction ? null : () => _send(),
+                onTap: blocked ? null : () => _send(),
                 child: Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: _loading || _busyAction
-                        ? SanityColors.stone
-                        : SanityColors.primary,
+                    color: blocked ? SanityColors.stone : SanityColors.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_upward_rounded,
-                      color: SanityColors.onPrimary, size: 21),
+                  child: blocked
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: SanityColors.onPrimary,
+                          ),
+                        )
+                      : const Icon(Icons.arrow_upward_rounded,
+                          color: SanityColors.onPrimary, size: 21),
                 ),
               ),
             ],

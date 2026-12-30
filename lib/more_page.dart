@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'services/database_service.dart';
 import 'services/language_service.dart';
+import 'services/ai_chat_controller.dart';
 import 'services/app_strings.dart';
 import 'services/google_drive_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'manage_categories_page.dart';
 import 'theme/sanity_theme.dart';
+import 'widgets/ai_icon_picker.dart';
 import 'edit_profile_page.dart';
 import 'export_import_page.dart';
 import 'export_excel_page.dart';
@@ -16,7 +18,6 @@ import 'about_page.dart';
 import 'privacy_policy_page.dart';
 import 'terms_page.dart';
 import 'language_picker_page.dart';
-import 'google_drive_settings_page.dart';
 import 'security_settings_page.dart';
 import 'notif_pending_page.dart';
 import 'services/notification_service.dart';
@@ -32,8 +33,6 @@ class MorePage extends StatefulWidget {
 
 class _MorePageState extends State<MorePage> {
   Map<String, dynamic> profile = {};
-  bool _isGoogleDriveConnected = false;
-  String? _googleDriveEmail;
   int _pendingCount = 0;
   bool _googleLinked = false;
   String _googleEmail = '';
@@ -43,7 +42,6 @@ class _MorePageState extends State<MorePage> {
   void initState() {
     super.initState();
     _loadProfile();
-    _checkGoogleDriveStatus();
     _loadPendingCount();
     _googleLinked = SharedSync.isGoogleLinked;
     _googleEmail = SharedSync.accountEmail;
@@ -86,13 +84,18 @@ class _MorePageState extends State<MorePage> {
   Future<void> _connectDriveAfterGoogleLink() async {
     if (!GoogleDriveService.isSignedIn()) {
       await GoogleDriveService.signIn();
-      if (mounted) _checkGoogleDriveStatus();
     }
     if (!mounted) return;
     if (GoogleDriveService.isSignedIn()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Semua data tersinkron ke Google Drive')),
+            content: Text('Semua data tersinkron ke Google')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Akun Google terhubung. Tekan Sinkronkan sekarang untuk mengizinkan Google Drive.')),
       );
     }
   }
@@ -107,16 +110,6 @@ class _MorePageState extends State<MorePage> {
     });
   }
 
-  Future<void> _checkGoogleDriveStatus() async {
-    await GoogleDriveService.initialize();
-    final isConnected = GoogleDriveService.isSignedIn();
-    final email = GoogleDriveService.getUserEmail();
-    
-    setState(() {
-      _isGoogleDriveConnected = isConnected;
-      _googleDriveEmail = email;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +147,6 @@ class _MorePageState extends State<MorePage> {
               );
             }),
             if (SyncConfig.isConfigured) _buildGoogleAccountMenuItem(),
-            _buildGoogleDriveMenuItem(),
             
             const SizedBox(height: 24),
             
@@ -199,6 +191,15 @@ class _MorePageState extends State<MorePage> {
             }, trailing: LanguageService.isEnglish ? 'English' : 'Indonesia'),
             _buildMenuItem(Icons.money, AppStrings.currency, () {}, trailing: 'IDR'),
             _buildMenuItem(Icons.palette_outlined, AppStrings.theme, () {}, trailing: 'Dark'),
+            _buildMenuItem(
+              AiChatController.instance.icon,
+              'Ikon Asisten AI',
+              () async {
+                await showAiIconPicker(context);
+                if (mounted) setState(() {});
+              },
+              trailing: AiChatController.instance.iconLabel,
+            ),
             
             const SizedBox(height: 24),
             
@@ -227,7 +228,7 @@ class _MorePageState extends State<MorePage> {
                 context,
                 MaterialPageRoute(builder: (context) => const AboutPage()),
               );
-            }, trailing: 'v1.0.9'),
+            }, trailing: 'v1.0.13'),
             _buildMenuItem(Icons.privacy_tip_outlined, AppStrings.privacyPolicy, () {
               Navigator.push(
                 context,
@@ -656,11 +657,24 @@ class _MorePageState extends State<MorePage> {
 
     if (action == 'sync') {
       try {
+        await GoogleDriveService.initialize();
+        var driveOk = GoogleDriveService.isSignedIn();
+        if (!driveOk) {
+          driveOk = await GoogleDriveService.signIn();
+        } else {
+          await GoogleDriveService.onSignedInSync();
+        }
+
         await SharedSync.ensureReady();
         await SharedSync.syncOrThrow();
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppStrings.googleSyncedOk)),
+            SnackBar(
+              content: Text(driveOk
+                  ? AppStrings.googleSyncedOk
+                  : 'Tabungan bareng tersinkron. Izin Google Drive belum aktif.'),
+            ),
           );
         }
       } catch (e) {
@@ -671,6 +685,7 @@ class _MorePageState extends State<MorePage> {
                 : AppStrings.sharedSyncFailed)));
       }
     } else if (action == 'out') {
+      await GoogleDriveService.signOut();
       await SharedSync.disconnectGoogle();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -678,83 +693,6 @@ class _MorePageState extends State<MorePage> {
         );
       }
     }
-  }
-
-  Widget _buildGoogleDriveMenuItem() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: ListTile(
-        onTap: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const GoogleDriveSettingsPage()),
-          );
-          if (result == true) {
-            _checkGoogleDriveStatus();
-            _loadProfile();
-          }
-        },
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFAFCBEE).withOpacity(0.2),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(Icons.cloud, color: const Color(0xFFAFCBEE), size: 20),
-        ),
-        title: const Text(
-          'Google Drive Sync',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFFFFFFFF),
-          ),
-        ),
-        subtitle: Text(
-          _isGoogleDriveConnected && _googleDriveEmail != null
-              ? _googleDriveEmail!
-              : 'Sinkron otomatis: profil, dompet, transaksi, tabungan',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Color(0xFFA1A1A6),
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_isGoogleDriveConnected) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF19D600).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Text(
-                  'Connected',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF19D600),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-            Icon(
-              Icons.chevron_right,
-              color: const Color(0xFF8E8E93),
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildLogoutButton() {
